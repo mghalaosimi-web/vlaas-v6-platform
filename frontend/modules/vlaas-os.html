@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M.GH.AL | VLaaS OS v6.0 — نظام التشغيل السحابي</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #2E0918; color: #F5F0E6; }
+  </style>
+</head>
+<body>
+<script id="vlaas-v6-os-js">
+/* VLAAS_V6_OS_START */
+(function () {
+  "use strict";
+  if (window.__VLAAS_V6_OS_INIT__) return;
+  window.__VLAAS_V6_OS_INIT__ = true;
+
+  const DESK_LIST = [
+    [-7.2, 4.2], [-2.8, 6.4], [2.8, 6.4],
+    [7.2, 4.2], [-10.2, -1.2], [10.4, -0.8]
+  ];
+  const STATIONS = [
+    { id: "WS-01", name: "محطة 01 — Python & FastAPI" },
+    { id: "WS-02", name: "محطة 02 — C++ & Data Structures" },
+    { id: "WS-03", name: "محطة 03 — Docker & k3s" },
+    { id: "WS-04", name: "محطة 04 — Databases & SQL" },
+    { id: "WS-05", name: "ساحة 05 — Kali Cyber Range" },
+    { id: "WS-06", name: "ساحة 06 — DFIR Forensics" }
+  ];
+
+  // Shared Virtual Filesystem (Terminal + File Manager + Code Studio)
+  const VFS = {
+    "/": { type: "dir", children: ["home", "etc", "var", "opt"] },
+    "/home": { type: "dir", children: ["vlaas"] },
+    "/home/vlaas": { type: "dir", children: ["README.md", "topology.json", "projects"] },
+    "/home/vlaas/README.md": {
+      type: "file", size: "0.7 KB", perms: "-rw-r--r--",
+      content: "M.GH.AL | VLaaS v6.0 — Virtual Labs as a Service\nCollege : Al-Manar College for Science & Technology\nAuthors : Mohammad Ghaleb Alaosimi & Arafat Al-Kamil\nStack   : k3s + KEDA Scale-to-Zero + Dual RTX-A6000 Gold\nSubnet  : 10.60.0.0/24 (8 Racks, UPS-A/B, CRAC-01/02)"
+    },
+    "/home/vlaas/topology.json": {
+      type: "file", size: "0.5 KB", perms: "-rw-r--r--",
+      content: JSON.stringify({
+        cluster: "almanar-cloud", subnet: "10.60.0.0/24", racks: 8,
+        ups: ["UPS-A 230V 2.5kW", "UPS-B 230V 2.3kW"],
+        crac: ["CRAC-01 19.2C", "CRAC-02 19.6C"]
+      }, null, 2)
+    },
+    "/home/vlaas/projects": {
+      type: "dir", children: ["lab_telemetry.py", "k3s_autoscale.py", "cluster_health.js", "workstation_diag.js"]
+    },
+    "/home/vlaas/projects/lab_telemetry.py": {
+      type: "file", size: "0.9 KB", perms: "-rw-r--r--",
+      content: "# Al-Manar VLaaS v6.0 — Rack Power & Thermal Telemetry\nrack_watts = [620, 580, 740, 680, 850, 490, 420, 420]\ntotal_it = sum(rack_watts)\nfacility_w = round(total_it * 1.24, 1)\npue = round(facility_w / total_it, 2)\nprint(f'Active Racks: {len(rack_watts)}')\nprint(f'Total IT Load: {total_it} W | Peak: {max(rack_watts)} W')\nprint(f'Facility Total: {facility_w} W | PUE: {pue}')\nif pue <= 1.3:\n    print('PUE Status: OPTIMAL (Al-Manar Green Lab)')\nelse:\n    print('PUE Status: REVIEW COOLING')\nfor i in range(1, 5):\n    print(f'RACK-0{i} Cold Aisle: 19.{i} C -> NOMINAL')"
+    },
+    "/home/vlaas/projects/k3s_autoscale.py": {
+      type: "file", size: "0.8 KB", perms: "-rw-r--r--",
+      content: "# Zero-Cost k3s + KEDA Scale-to-Zero Simulator\nactive_students = 48\nstudents_per_pod = 8\nreplicas = round(active_students / students_per_pod)\nmem_mb = replicas * 256\nprint(f'Active Students: {active_students}')\nprint(f'KEDA Computed Replicas: {replicas} pods')\nprint(f'Allocated RAM: {mem_mb} MB')\nif replicas <= 12:\n    print('Scale Decision: SCALE_OK ($0 Cloud Cost)')\nelse:\n    print('Scale Decision: THROTTLE')"
+    },
+    "/home/vlaas/projects/cluster_health.js": {
+      type: "file", size: "0.9 KB", perms: "-rw-r--r--",
+      content: "// Al-Manar Cloud Cluster Health Check\nconst racks = [42, 38, 67, 59, 78, 31, 24, 19];\nconst avgCpu = (racks.reduce((a, b) => a + b, 0) / racks.length).toFixed(1);\nconsole.log('Racks Online: 8/8 | Avg CPU:', avgCpu + '%');\nconsole.log('UPS-A/B: 230V / 4.8kW | Battery: 100%');\nconsole.log('CRAC-01/02: Cold 19.4C | Hot 26.8C');\nif (Math.max(...racks) > 75) {\n  console.warn('High GPU load on RACK-05 (78%) — KEDA balancing');\n}\nreturn { status: 'HEALTHY', racks: 8, pue: 1.24 };"
+    },
+    "/home/vlaas/projects/workstation_diag.js": {
+      type: "file", size: "0.7 KB", perms: "-rw-r--r--",
+      content: "// Active Workstation & 3D Hall Diagnostic\nconst info = {\n  os: 'VLaaS OS v6.0 LTS',\n  college: 'Al-Manar College for Science & Technology',\n  authors: ['Mohammad Ghaleb Alaosimi', 'Arafat Al-Kamil'],\n  mode: '100% Offline Ready',\n  racks: 8,\n  workstations: 6\n};\nconsole.log('Diagnostic OK:', info.os);\nconsole.log(JSON.stringify(info, null, 2));\nreturn 'DIAG_PASS';"
+    },
+    "/etc": { type: "dir", children: ["k3s"] },
+    "/etc/k3s": { type: "dir", children: ["keda-autoscaler.yaml", "network-isolation.yaml", "cluster.conf"] },
+    "/etc/k3s/keda-autoscaler.yaml": {
+      type: "file", size: "0.5 KB", perms: "-rw-r--r--",
+      content: "apiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata:\n  name: vlaas-lab-scaler\n  namespace: almanar-labs\nspec:\n  minReplicaCount: 0\n  maxReplicaCount: 12\n  cooldownPeriod: 900"
+    },
+    "/etc/k3s/network-isolation.yaml": {
+      type: "file", size: "0.4 KB", perms: "-rw-r--r--",
+      content: "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-cross-tenant\nspec:\n  podSelector: {}\n  policyTypes: [Ingress, Egress]"
+    },
+    "/etc/k3s/cluster.conf": {
+      type: "file", size: "0.4 KB", perms: "-rw-r--r--",
+      content: "CLUSTER=almanar-cloud\nOS=VLaaS OS 6.0 LTS\nKERNEL=6.8.0-vlaas-k3s\nCORE_SWITCH=10.60.0.1\nFIREWALL=10.60.0.2\nAUTHORS=Mohammad Ghaleb Alaosimi & Arafat Al-Kamil"
+    },
+    "/var": { type: "dir", children: ["log"] },
+    "/var/log": { type: "dir", children: ["noc"] },
+    "/var/log/noc": { type: "dir", children: ["power_ups.log", "thermal_crac.log"] },
+    "/var/log/noc/power_ups.log": {
+      type: "file", size: "0.5 KB", perms: "-rw-r-----",
+      content: "[2026-12-28 20:55:01] UPS-A ONLINE 230V 2.5kW 48% load 100% batt\n[2026-12-28 20:55:01] UPS-B ONLINE 230V 2.3kW 44% load 100% batt\n[2026-12-28 20:55:01] TOTAL 230V 4.8kW REDUNDANCY: N+1"
+    },
+    "/var/log/noc/thermal_crac.log": {
+      type: "file", size: "0.5 KB", perms: "-rw-r-----",
+      content: "[2026-12-28 20:58:00] CRAC-01 COOLING cold=19.2C hot=26.5C fan=68%\n[2026-12-28 20:58:00] CRAC-02 COOLING cold=19.6C hot=27.1C fan=72%\n[2026-12-28 20:58:00] AISLE AVG cold=19.4C hot=26.8C delta=7.4C"
+    },
+    "/opt": { type: "dir", children: ["almanar"] },
+    "/opt/almanar": { type: "dir", children: ["twin_renderer.js", "cluster_inventory.json"] },
+    "/opt/almanar/twin_renderer.js": {
+      type: "file", size: "0.6 KB", perms: "-rw-r--r--",
+      content: "// 3D Digital Twin Renderer Config\nconst PALETTE = ['#6D1838','#4B0F26','#2E0918','#F5F0E6','#FFFDF9','#C5A15A','#E6D1A1','#8B6F36'];\nconsole.log('Palette locked:', PALETTE.length, 'approved hex colors');\nreturn PALETTE.length;"
+    },
+    "/opt/almanar/cluster_inventory.json": {
+      type: "file", size: "0.4 KB", perms: "-rw-r--r--",
+      content: JSON.stringify({
+        college: "Al-Manar College for Science & Technology",
+        authors: ["Mohammad Ghaleb Alaosimi", "Arafat Al-Kamil"],
+        racks: 8, power: "230V / 4.8kW", coldAisleC: 19.4, hotAisleC: 26.8
+      }, null, 2)
+    }
+  };
+  window.VLaaS_VFS = VFS;
+
+  const BROWSER_DATA = {
+    bookmarks: [
+      { label: "Projects", url: "https://almanar.vlaas.local/projects" },
+      { label: "Cluster", url: "https://almanar.vlaas.local/cluster" },
+      { label: "Hardware", url: "https://almanar.vlaas.local/hardware" },
+      { label: "Docs", url: "https://almanar.vlaas.local/docs" }
+    ],
+    projects: [
+      {
+        title: "VLaaS v6.0 Cloud Lab", tag: "PRODUCTION v6.0",
+        desc: "نظام مختبرات سحابية افتراضية ثلاثي الأبعاد مع نظام تشغيل مدمج وطرفية ومحرر كود حي — كلية المنار للعلوم والتكنولوجيا.",
+        file: "/home/vlaas/projects/workstation_diag.js"
+      },
+      {
+        title: "Zero-Cost k3s/KEDA Orchestration", tag: "K3S + KEDA",
+        desc: "جدولة حاويات الطلاب بتكلفة 0$ مع التوسع التلقائي والتقليص إلى الصفر (Scale-to-Zero) عند عدم النشاط.",
+        file: "/home/vlaas/projects/k3s_autoscale.py"
+      },
+      {
+        title: "3D Digital Twin Data Center", tag: "THREE.JS OFFLINE",
+        desc: "توأم رقمي ثلاثي الأبعاد لـ 8 خزائن خوادم ووحدات طاقة UPS-A/B وتبريد CRAC-01/02 بقياسات لحظية.",
+        file: "/home/vlaas/projects/lab_telemetry.py"
+      },
+      {
+        title: "Secure Network Isolation", tag: "ZERO-TRUST",
+        desc: "عزل شبكي عبر سياسات Kubernetes NetworkPolicy وجدار ناري Next-Gen وتوجيه VLAN معزول لكل مختبر.",
+        file: "/home/vlaas/projects/cluster_health.js"
+      }
+    ],
+    racks: [
+      { id: "RACK-01", role: "k3s Control Plane", cpu: 42, ram: 61, pwr: "0.62 kW", feed: "UPS-A" },
+      { id: "RACK-02", role: "k3s Control HA", cpu: 38, ram: 57, pwr: "0.58 kW", feed: "UPS-B" },
+      { id: "RACK-03", role: "KEDA Worker Pool A", cpu: 67, ram: 74, pwr: "0.74 kW", feed: "UPS-A" },
+      { id: "RACK-04", role: "KEDA Worker Pool B", cpu: 59, ram: 69, pwr: "0.68 kW", feed: "UPS-B" },
+      { id: "RACK-05", role: "AI GPU Compute", cpu: 78, ram: 81, pwr: "0.85 kW", feed: "UPS-A" },
+      { id: "RACK-06", role: "Ceph / VFS Storage", cpu: 31, ram: 52, pwr: "0.49 kW", feed: "UPS-B" },
+      { id: "RACK-07", role: "Core Switch & FW", cpu: 24, ram: 39, pwr: "0.42 kW", feed: "UPS-A" },
+      { id: "RACK-08", role: "Backup & Archive", cpu: 19, ram: 33, pwr: "0.42 kW", feed: "UPS-B" }
+    ]
+  };
+
+  function resolvePath(cwd, raw) {
+    if (!raw || raw === "~") return "/home/vlaas";
+    const exp = raw.startsWith("~/") ? "/home/vlaas/" + raw.slice(2) : raw;
+    const parts = exp.startsWith("/") ? [] : cwd.split("/").filter(Boolean);
+    for (const p of exp.split("/")) {
+      if (!p || p === ".") continue;
+      if (p === "..") parts.pop();
+      else parts.push(p);
+    }
+    return "/" + parts.join("/");
+  }
+
+  // ===== Sandboxed JS Runner =====
+  function runJS(code) {
+    const logs = [];
+    const t0 = performance.now();
+    const fmt = (a) => (typeof a === "object" && a !== null) ? JSON.stringify(a, null, 2) : String(a);
+    const safeConsole = {
+      log: (...a) => logs.push({ lvl: "log", txt: a.map(fmt).join(" ") }),
+      warn: (...a) => logs.push({ lvl: "warn", txt: "[WARN] " + a.map(fmt).join(" ") }),
+      error: (...a) => logs.push({ lvl: "err", txt: "[ERR] " + a.map(fmt).join(" ") })
+    };
+    try {
+      const fn = new Function("console", "window", "document", "fetch", '"use strict";\n' + code);
+      const ret = fn(safeConsole, undefined, undefined, undefined);
+      if (ret !== undefined) logs.push({ lvl: "ret", txt: "=> " + fmt(ret) });
+      return { ok: true, logs, ms: (performance.now() - t0).toFixed(2) };
+    } catch (e) {
+      logs.push({ lvl: "err", txt: e.name + ": " + e.message });
+      return { ok: false, logs, ms: (performance.now() - t0).toFixed(2) };
+    }
+  }
+
+  // ===== Pure-JS Offline Python Subset Runner =====
+  function runPython(code) {
+    const logs = [];
+    const t0 = performance.now();
+    const env = Object.create(null);
+    const builtins = {
+      len: (x) => (x != null && typeof x.length === "number") ? x.length : Object.keys(x || {}).length,
+      sum: (a) => a.reduce((x, y) => x + Number(y), 0),
+      round: (v, n = 0) => { const f = Math.pow(10, n); return Math.round(Number(v) * f) / f; },
+      max: (...a) => a.length === 1 && Array.isArray(a[0]) ? Math.max(...a[0]) : Math.max(...a),
+      min: (...a) => a.length === 1 && Array.isArray(a[0]) ? Math.min(...a[0]) : Math.min(...a),
+      int: (v) => Math.trunc(Number(v)),
+      float: (v) => Number(v),
+      str: (v) => String(v),
+      abs: (v) => Math.abs(Number(v)),
+      range: (a, b, s = 1) => {
+        const out = []; const st = b === undefined ? 0 : a; const en = b === undefined ? a : b;
+        for (let i = st; s > 0 ? i < en : i > en; i += s) out.push(i);
+        return out;
+      }
+    };
+    function evalExpr(expr, scope) {
+      let js = expr.trim().replace(/\bf(["'])((?:\\.|(?!\1).)*)\1/g, (_, q, body) =>
+        "`" + body.replace(/`/g, "\\`").replace(/\{([^}]+)\}/g, "${$1}") + "`"
+      );
+      js = js.replace(/\bTrue\b/g, "true").replace(/\bFalse\b/g, "false").replace(/\bNone\b/g, "null")
+             .replace(/\band\b/g, "&&").replace(/\bor\b/g, "||").replace(/\bnot\s+/g, "!");
+      const keys = Object.keys(builtins).concat(Object.keys(scope));
+      const vals = Object.values(builtins).concat(Object.values(scope));
+      return new Function(...keys, '"use strict"; return (' + js + ");")(...vals);
+    }
+    function splitArgs(s) {
+      const out = []; let cur = "", d = 0, q = null;
+      for (let i = 0; i < s.length; i++) {
+        const c = s[i];
+        if (q) { cur += c; if (c === q && s[i - 1] !== "\\") q = null; }
+        else if (c === '"' || c === "'") { q = c; cur += c; }
+        else if ("([{".includes(c)) { d++; cur += c; }
+        else if (")]}".includes(c)) { d--; cur += c; }
+        else if (c === "," && d === 0) { out.push(cur.trim()); cur = ""; }
+        else cur += c;
+      }
+      if (cur.trim()) out.push(cur.trim());
+      return out;
+    }
+    const lines = code.split("\n")
+      .map((raw, idx) => ({ no: idx + 1, ind: raw.search(/\S/), txt: raw.trim() }))
+      .filter((l) => l.txt && !l.txt.startsWith("#"));
+    function execBlock(start, minInd, scope) {
+      let i = start;
+      while (i < lines.length && lines[i].ind >= minInd) {
+        const l = lines[i], t = l.txt;
+        if (t.startsWith("print(") && t.endsWith(")")) {
+          logs.push({ lvl: "log", txt: splitArgs(t.slice(6, -1)).map((a) => evalExpr(a, scope)).join(" ") });
+          i++;
+        } else if (/^for\s+([A-Za-z_]\w*)\s+in\s+(.+):$/.test(t)) {
+          const [, vn, itExpr] = t.match(/^for\s+([A-Za-z_]\w*)\s+in\s+(.+):$/);
+          const iter = evalExpr(itExpr, scope);
+          const bs = i + 1; const bi = bs < lines.length ? lines[bs].ind : l.ind + 4;
+          let nx = bs; while (nx < lines.length && lines[nx].ind >= bi) nx++;
+          if (bi > l.ind) { for (const item of iter) { scope[vn] = item; execBlock(bs, bi, scope); } }
+          i = nx;
+        } else if (/^if\s+(.+):$/.test(t)) {
+          const [, ce] = t.match(/^if\s+(.+):$/);
+          const bs = i + 1; const bi = bs < lines.length ? lines[bs].ind : l.ind + 4;
+          let af = bs; while (af < lines.length && lines[af].ind >= bi) af++;
+          let es = -1, ei = 0, ae = af;
+          if (af < lines.length && lines[af].ind === l.ind && lines[af].txt === "else:") {
+            es = af + 1; ei = es < lines.length ? lines[es].ind : l.ind + 4; ae = es;
+            while (ae < lines.length && lines[ae].ind >= ei) ae++;
+          }
+          if (evalExpr(ce, scope)) execBlock(bs, bi, scope);
+          else if (es !== -1) execBlock(es, ei, scope);
+          i = ae;
+        } else if (/^([A-Za-z_]\w*)\s*=\s*(.+)$/.test(t) && !t.includes("==")) {
+          const [, vn, ve] = t.match(/^([A-Za-z_]\w*)\s*=\s*(.+)$/);
+          scope[vn] = evalExpr(ve, scope);
+          i++;
+        } else {
+          throw new SyntaxError("Line " + l.no + ": " + t);
+        }
+      }
+      return i;
+    }
+    try {
+      execBlock(0, 0, env);
+      return { ok: true, logs, ms: (performance.now() - t0).toFixed(2) };
+    } catch (e) {
+      logs.push({ lvl: "err", txt: e.name + ": " + e.message });
+      return { ok: false, logs, ms: (performance.now() - t0).toFixed(2) };
+    }
+  }
+
+  // ===== App Mount Functions =====
+  function mountTerminal(body, ctx) {
+    let cwd = "/home/vlaas";
+    const hist = []; let hIdx = 0;
+    const wrap = document.createElement("div");
+    wrap.className = "vterm";
+    const out = document.createElement("div"); out.className = "vterm-out";
+    const chips = document.createElement("div"); chips.className = "vterm-chips";
+    const quick = ["help", "neofetch", "ls -la", "pwd", "whoami", "top", "kubectl get pods", "nmap 10.60.0.0/24", "ping 10.60.0.1", "clear"];
+    const inRow = document.createElement("div"); inRow.className = "vterm-inrow";
+    const promptEl = document.createElement("span"); promptEl.className = "vterm-prompt";
+    const input = document.createElement("input");
+    input.className = "vterm-in"; input.type = "text"; input.autocomplete = "off"; input.spellcheck = false;
+    input.placeholder = "Type command (help, neofetch, kubectl get pods, nmap, ping...)";
+
+    function syncPrompt() {
+      const sp = cwd === "/home/vlaas" ? "~" : cwd.replace("/home/vlaas/", "~/");
+      promptEl.textContent = "vlaas@" + ctx.stationId.toLowerCase() + ":" + sp + "$";
+    }
+    syncPrompt();
+
+    function addLine(cmdText, res, isErr) {
+      const d = document.createElement("div"); d.style.marginBottom = "8px";
+      const cl = document.createElement("div");
+      cl.innerHTML = '<span class="vterm-gold">' + promptEl.textContent + "</span> " + cmdText.replace(/</g, "&lt;");
+      d.appendChild(cl);
+      if (res instanceof Node) d.appendChild(res);
+      else if (res) {
+        const b = document.createElement("div");
+        if (isErr) b.className = "vterm-err";
+        b.textContent = res;
+        d.appendChild(b);
+      }
+      out.appendChild(d);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    const cmds = {
+      help: () => [
+        "VLaaS OS v6.0 Shell Commands:",
+        "  help              Show this help list",
+        "  ls [-la] [dir]    List virtual files & folders",
+        "  cd <dir>          Change working directory",
+        "  pwd               Print working directory",
+        "  cat <file>        Read virtual file contents",
+        "  whoami            Show active lab user & authors",
+        "  top               Live process table (k3s, 3D engine, CRAC, UPS)",
+        "  kubectl get pods  List k3s pods (also: kubectl get nodes)",
+        "  nmap [subnet]     Scan Al-Manar lab subnet 10.60.0.0/24",
+        "  ping <host>       ICMP echo test with latency",
+        "  neofetch          VLaaS OS v6.0 system info card",
+        "  uname / date / uptime / echo / clear"
+      ].join("\n"),
+      pwd: () => cwd,
+      whoami: () => "vlaas-admin@almanar-cloud (Mohammad Ghaleb Alaosimi & Arafat Al-Kamil)",
+      uname: () => "Linux almanar-cloud 6.8.0-vlaas-k3s #1 SMP x86_64 VLaaS OS 6.0 LTS",
+      date: () => new Date().toString(),
+      uptime: () => " up 42 days, 07:18,  2 users,  load average: 0.42, 0.38, 0.31",
+      echo: (a) => a.join(" "),
+      cd: (a) => {
+        const t = resolvePath(cwd, a[0] || "/home/vlaas");
+        if (!VFS[t] || VFS[t].type !== "dir") return { err: "cd: no such directory: " + (a[0] || "") };
+        cwd = t; syncPrompt(); return "";
+      },
+      ls: (a) => {
+        const longF = a.some((x) => x.startsWith("-") && x.includes("l"));
+        const pArg = a.find((x) => !x.startsWith("-"));
+        const t = resolvePath(cwd, pArg || cwd);
+        const node = VFS[t];
+        if (!node) return { err: "ls: cannot access: " + (pArg || t) };
+        if (node.type === "file") return t.split("/").pop();
+        if (!longF) return node.children.map((c) => VFS[resolvePath(t, c)]?.type === "dir" ? c + "/" : c).join("   ");
+        return node.children.map((c) => {
+          const ch = VFS[resolvePath(t, c)];
+          const isD = ch && ch.type === "dir";
+          return (isD ? "drwxr-xr-x" : (ch?.perms || "-rw-r--r--")) + "  vlaas  " + (isD ? "4.0 KB" : (ch?.size || "0.5 KB")).padStart(7) + "  " + c + (isD ? "/" : "");
+        }).join("\n");
+      },
+      cat: (a) => {
+        if (!a[0]) return { err: "cat: missing file operand" };
+        const t = resolvePath(cwd, a[0]);
+        if (!VFS[t] || VFS[t].type !== "file") return { err: "cat: file not found: " + a[0] };
+        return VFS[t].content;
+      },
+      top: () => [
+        "PID   USER       %CPU  %MEM  TIME+     COMMAND",
+        "1041  root       14.2  18.6  214:12    k3s-server",
+        "1188  vlaas      11.8  16.4  148:03    vlaas-3d-engine",
+        "1302  vlaas       8.5  12.1   96:44    gpu-scheduler",
+        "1415  telemetry   2.3   3.2   42:18    crac-telemetry",
+        "1489  telemetry   1.1   1.8   31:09    ups-monitor",
+        "1520  www-data    3.4   4.5   65:27    nginx-gateway"
+      ].join("\n"),
+      kubectl: (a) => {
+        const sub = (a[0] || "") + " " + (a[1] || "");
+        if (sub.includes("get node")) {
+          return [
+            "NAME            STATUS   ROLES                  AGE   VERSION",
+            "almanar-cp-01   Ready    control-plane,master   42d   v1.30.4+k3s1",
+            "vlaas-gpu-01    Ready    worker,gpu-gold        42d   v1.30.4+k3s1",
+            "vlaas-lab-02    Ready    worker,keda-zero       38d   v1.30.4+k3s1"
+          ].join("\n");
+        }
+        return [
+          "NAME                            READY   STATUS    RESTARTS   AGE",
+          "vlaas-frontend-7f9c8d4-xk9q1    1/1     Running   0          42d",
+          "vlaas-api-6b4d9f2-m2v7n         1/1     Running   0          42d",
+          "keda-operator-5c8b7d4-p4l8z     1/1     Running   1          38d",
+          "ai-gpu-worker-9d2f4a1-w8r3c     1/1     Running   0          19d",
+          "net-firewall-4a7c2e9-t6h2k      1/1     Running   0          42d",
+          "crac-exporter-8e1b6f3-j5n4p     1/1     Running   0          27d"
+        ].join("\n");
+      },
+      nmap: (a) => {
+        const target = a[0] || "10.60.0.0/24";
+        return [
+          "Starting Nmap 7.95 ( Al-Manar Cloud Lab ) — Target: " + target,
+          "10.60.0.1    UP  Core-Switch-10GbE      ports: 22/ssh, 443/https, 161/snmp",
+          "10.60.0.2    UP  NextGen-Firewall-01    ports: 443/mgmt, 51820/wireguard",
+          "10.60.0.11..18 UP RACK-01..RACK-08 (8)  ports: 6443/k3s, 9100/metrics",
+          "10.60.0.20..21 UP UPS-A & UPS-B         ports: 161/snmp (230V 4.8kW)",
+          "10.60.0.30..31 UP CRAC-01 & CRAC-02     ports: 502/modbus (19.4C Cold)",
+          "Nmap done: 14 hosts up in 0.42 seconds."
+        ].join("\n");
+      },
+      ping: (a) => {
+        const host = a[0] || "10.60.0.1";
+        return [
+          "PING " + host + " (10.60.0.1) 56(84) bytes of data.",
+          "64 bytes from " + host + ": icmp_seq=1 ttl=64 time=0.41 ms",
+          "64 bytes from " + host + ": icmp_seq=2 ttl=64 time=0.38 ms",
+          "64 bytes from " + host + ": icmp_seq=3 ttl=64 time=0.44 ms",
+          "64 bytes from " + host + ": icmp_seq=4 ttl=64 time=0.39 ms",
+          "--- " + host + " ping statistics ---",
+          "4 packets transmitted, 4 received, 0% packet loss, avg 0.40 ms"
+        ].join("\n");
+      },
+      neofetch: () => {
+        const card = document.createElement("div");
+        card.className = "vterm-neo";
+        const rows = [
+          ["OS", "VLaaS OS 6.0 LTS (Al-Manar Edition)"],
+          ["Host", "Al-Manar Cloud Lab — " + ctx.stationId],
+          ["Kernel", "6.8.0-vlaas-k3s x86_64"],
+          ["GPU", "Dual RTX-A6000 Gold (96 GB VRAM)"],
+          ["Cluster", "8 Racks · UPS-A/B 230V/4.8kW · CRAC 19.4°C"],
+          ["Authors", "Mohammad Ghaleb Alaosimi & Arafat Al-Kamil"]
+        ];
+        rows.forEach(([k, v]) => {
+          const ke = document.createElement("span"); ke.className = "vterm-gold"; ke.textContent = k + ":";
+          const ve = document.createElement("span"); ve.className = "vterm-ok"; ve.textContent = v;
+          card.append(ke, ve);
+        });
+        return card;
+      },
+      clear: () => { out.innerHTML = ""; return null; }
+    };
+
+    function exec(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return;
+      hist.push(s); hIdx = hist.length;
+      const parts = s.split(/\s+/);
+      const c = parts[0].toLowerCase();
+      if (c === "clear") { cmds.clear(); return; }
+      const fn = cmds[c];
+      if (!fn) { addLine(s, "vlaas-sh: command not found: " + c + " (type 'help')", true); return; }
+      const r = fn(parts.slice(1));
+      if (r && r.err) addLine(s, r.err, true);
+      else addLine(s, r, false);
+    }
+
+    quick.forEach((q) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "vterm-chip"; b.textContent = q;
+      b.addEventListener("click", () => { exec(q); input.focus(); });
+      chips.appendChild(b);
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { const v = input.value; input.value = ""; exec(v); }
+      else if (e.key === "ArrowUp" && hist.length) { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); input.value = hist[hIdx]; }
+      else if (e.key === "ArrowDown" && hist.length) { e.preventDefault(); hIdx = Math.min(hist.length, hIdx + 1); input.value = hist[hIdx] || ""; }
+    });
+
+    inRow.append(promptEl, input);
+    wrap.append(out, chips, inRow);
+    body.appendChild(wrap);
+    exec("neofetch");
+    setTimeout(() => input.focus(), 40);
+  }
+
+  function mountCodeStudio(body, ctx) {
+    const templates = [
+      { key: "/home/vlaas/projects/lab_telemetry.py", lang: "python", label: "lab_telemetry.py (Python)" },
+      { key: "/home/vlaas/projects/cluster_health.js", lang: "javascript", label: "cluster_health.js (JS)" },
+      { key: "/home/vlaas/projects/k3s_autoscale.py", lang: "python", label: "k3s_autoscale.py (Python)" },
+      { key: "/home/vlaas/projects/workstation_diag.js", lang: "javascript", label: "workstation_diag.js (JS)" }
+    ];
+    let activeKey = (ctx.openFile && VFS[ctx.openFile]) ? ctx.openFile : templates[0].key;
+    let activeLang = activeKey.endsWith(".py") ? "python" : "javascript";
+
+    const wrap = document.createElement("div"); wrap.className = "vcode";
+    const bar = document.createElement("div"); bar.className = "vcode-bar";
+    const sel = document.createElement("select");
+    templates.forEach((t) => {
+      const o = document.createElement("option"); o.value = t.key; o.textContent = t.label;
+      if (t.key === activeKey) o.selected = true;
+      sel.appendChild(o);
+    });
+    if (!templates.some((t) => t.key === activeKey)) {
+      const o = document.createElement("option"); o.value = activeKey; o.textContent = activeKey.split("/").pop(); o.selected = true;
+      sel.appendChild(o);
+    }
+    const runBtn = document.createElement("button"); runBtn.type = "button"; runBtn.className = "vcode-run"; runBtn.textContent = "▶ تشغيل";
+    const rstBtn = document.createElement("button"); rstBtn.type = "button"; rstBtn.textContent = "إعادة ضبط";
+    const cpyBtn = document.createElement("button"); cpyBtn.type = "button"; cpyBtn.textContent = "نسخ";
+    const clrBtn = document.createElement("button"); clrBtn.type = "button"; clrBtn.textContent = "مسح المخرجات";
+    const msTag = document.createElement("span"); msTag.style.cssText = "margin-inline-start:auto;color:#E6D1A1;font-size:11px;direction:ltr;"; msTag.textContent = "0.00 ms";
+    bar.append(sel, runBtn, rstBtn, cpyBtn, clrBtn, msTag);
+
+    const split = document.createElement("div"); split.className = "vcode-split";
+    const ed = document.createElement("textarea"); ed.className = "vcode-ed"; ed.spellcheck = false;
+    ed.value = (VFS[activeKey] && VFS[activeKey].content) || "";
+    const con = document.createElement("div"); con.className = "vcode-con";
+    split.append(ed, con);
+    wrap.append(bar, split);
+    body.appendChild(wrap);
+
+    function renderRun() {
+      const res = activeLang === "python" ? runPython(ed.value) : runJS(ed.value);
+      msTag.textContent = res.ms + " ms · " + activeLang.toUpperCase();
+      con.innerHTML = "";
+      if (!res.logs.length) { con.textContent = "(No output)"; return; }
+      res.logs.forEach((l) => {
+        const d = document.createElement("div");
+        if (l.lvl === "warn") d.className = "vcode-warn";
+        else if (l.lvl === "err") d.className = "vcode-err";
+        else if (l.lvl === "ret") d.className = "vcode-ret";
+        d.textContent = l.txt;
+        con.appendChild(d);
+      });
+    }
+    sel.addEventListener("change", () => {
+      activeKey = sel.value;
+      activeLang = activeKey.endsWith(".py") ? "python" : "javascript";
+      ed.value = (VFS[activeKey] && VFS[activeKey].content) || "";
+      renderRun();
+    });
+    runBtn.addEventListener("click", renderRun);
+    rstBtn.addEventListener("click", () => { ed.value = (VFS[activeKey] && VFS[activeKey].content) || ""; con.innerHTML = ""; });
+    cpyBtn.addEventListener("click", () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ed.value).catch(() => {});
+      else { ed.select(); document.execCommand("copy"); }
+    });
+    clrBtn.addEventListener("click", () => { con.innerHTML = ""; msTag.textContent = "0.00 ms"; });
+    renderRun();
+  }
+
+  function mountBrowser(body, ctx) {
+    const wrap = document.createElement("div"); wrap.className = "vbro";
+    const bar = document.createElement("div"); bar.className = "vbro-bar";
+    const backBtn = document.createElement("button"); backBtn.className = "vbro-btn"; backBtn.textContent = "←";
+    const fwdBtn = document.createElement("button"); fwdBtn.className = "vbro-btn"; fwdBtn.textContent = "→";
+    const relBtn = document.createElement("button"); relBtn.className = "vbro-btn"; relBtn.textContent = "↻";
+    const urlIn = document.createElement("input"); urlIn.className = "vbro-url"; urlIn.type = "text";
+    bar.append(backBtn, fwdBtn, relBtn, urlIn);
+
+    const marks = document.createElement("div"); marks.className = "vbro-marks";
+    const view = document.createElement("div"); view.className = "vbro-view";
+    wrap.append(bar, marks, view);
+    body.appendChild(wrap);
+
+    const hist = ["https://almanar.vlaas.local/projects"];
+    let hPos = 0;
+
+    function renderRoute(url) {
+      urlIn.value = url;
+      marks.querySelectorAll(".vbro-mark").forEach((m) => m.classList.toggle("is-on", m.dataset.url === url));
+      if (url.endsWith("/cluster")) {
+        view.style.background = "#2E0918"; view.style.color = "#F5F0E6";
+        view.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="color:#E6D1A1;font-size:15px;">حالة العقد السحابية — Al-Manar 8-Rack Cluster</strong>
+            <span class="vbro-tag">UPS-A/B: 230V / 4.8kW · CRAC: 19.4°C / 26.8°C</span>
+          </div>
+          <div class="vbro-grid">${BROWSER_DATA.racks.map((r) => `
+            <div class="vbro-card-dark">
+              <div style="display:flex;justify-content:space-between;"><strong style="color:#E6D1A1;">${r.id}</strong><span class="vbro-tag">${r.feed}</span></div>
+              <div style="font-size:12px;color:#F5F0E6;margin:4px 0;">${r.role}</div>
+              <div style="font-size:11.5px;color:#C5A15A;direction:ltr;">CPU ${r.cpu}% · RAM ${r.ram}% · ${r.pwr}</div>
+            </div>`).join("")}</div>`;
+      } else if (url.endsWith("/hardware")) {
+        view.style.background = "#F5F0E6"; view.style.color = "#2E0918";
+        view.innerHTML = `
+          <h3 style="margin:0 0 8px;color:#6D1838;">مواصفات العتاد ثلاثي الأبعاد — VLaaS v6.0</h3>
+          <div class="vbro-grid">
+            <div class="vbro-card"><strong>محطات العمل (WS-01..WS-06)</strong><p style="font-size:12.5px;margin:6px 0 0;">شاشات مزدوجة منحنية + GPU ذهبي + مبرد مائي AIO و12 مروحة دوارة.</p></div>
+            <div class="vbro-card"><strong>أجهزة الشبكات (RACK-01..08)</strong><p style="font-size:12.5px;margin:6px 0 0;">Core Switch 1U + Next-Gen Firewall + Patch Panel 24-Port.</p></div>
+            <div class="vbro-card"><strong>أنظمة الطاقة UPS-A/B & PDU</strong><p style="font-size:12.5px;margin:6px 0 0;">تغذية مزدوجة 230V AC بحمل 4.8kW وبطارية احتياطية 100%.</p></div>
+            <div class="vbro-card"><strong>التبريد الدقيق CRAC-01/02</strong><p style="font-size:12.5px;margin:6px 0 0;">ممر بارد 19.4°C وممر ساخن 26.8°C ورطوبة مستقرة 44%.</p></div>
+          </div>`;
+      } else if (url.endsWith("/docs")) {
+        view.style.background = "#F5F0E6"; view.style.color = "#2E0918";
+        view.innerHTML = `
+          <h3 style="margin:0 0 8px;color:#6D1838;">التوثيق المعماري — M.GH.AL | VLaaS v6.0</h3>
+          <div class="vbro-card"><p style="margin:0;font-size:13px;line-height:1.7;">
+            تعتمد المنصة على معمارية <strong>Zero-Cost ($0)</strong> باستخدام <code>k3s</code> و<code>KEDA</code> للتقليص التلقائي إلى الصفر، مع واجهة Three.js محلية تعمل 100% دون اتصال بالإنترنت، ونظام تشغيل مدمج <code>VLaaS OS</code> يعمل مباشرة داخل شاشات المعمل ثلاثي الأبعاد.
+          </p></div>`;
+      } else {
+        view.style.background = "#F5F0E6"; view.style.color = "#2E0918";
+        view.innerHTML = `
+          <div style="background:#4B0F26;color:#FFFDF9;padding:12px 14px;border-radius:8px;border:1px solid #C5A15A;">
+            <div style="font-size:15px;font-weight:700;color:#E6D1A1;">كلية المنار للعلوم والتكنولوجيا — بوابة مشاريع VLaaS v6.0</div>
+            <div style="font-size:12.5px;margin-top:4px;">إعداد الطالبين: <strong>محمد غالب العصيمي (Mohammad Ghaleb Alaosimi)</strong> و<strong>عرفات الكامل (Arafat Al-Kamil)</strong></div>
+          </div>
+          <div class="vbro-grid">${BROWSER_DATA.projects.map((p) => `
+            <div class="vbro-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="color:#6D1838;">${p.title}</strong>
+                <span class="vbro-tag">${p.tag}</span>
+              </div>
+              <p style="font-size:12.5px;line-height:1.55;margin:8px 0 0;">${p.desc}</p>
+              <button type="button" class="vbro-act" data-open-code="${p.file}">فتح الكود في Code Studio</button>
+            </div>`).join("")}</div>`;
+        view.querySelectorAll("[data-open-code]").forEach((btn) => {
+          btn.addEventListener("click", () => ctx.openCodeFile(btn.dataset.openCode));
+        });
+      }
+    }
+
+    function go(u) {
+      if (hist[hPos] !== u) { hist.splice(hPos + 1); hist.push(u); hPos = hist.length - 1; }
+      renderRoute(u);
+    }
+    BROWSER_DATA.bookmarks.forEach((bm) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "vbro-mark";
+      b.dataset.url = bm.url; b.textContent = bm.label;
+      b.addEventListener("click", () => go(bm.url));
+      marks.appendChild(b);
+    });
+    backBtn.addEventListener("click", () => { if (hPos > 0) { hPos--; renderRoute(hist[hPos]); } });
+    fwdBtn.addEventListener("click", () => { if (hPos < hist.length - 1) { hPos++; renderRoute(hist[hPos]); } });
+    relBtn.addEventListener("click", () => renderRoute(hist[hPos]));
+    urlIn.addEventListener("keydown", (e) => { if (e.key === "Enter") go(urlIn.value.trim()); });
+    renderRoute(hist[0]);
+  }
+
+  function mountFileManager(body, ctx) {
+    const roots = ["/home/vlaas/projects", "/etc/k3s", "/var/log/noc", "/opt/almanar"];
+    let curDir = roots[0]; let selFile = "/home/vlaas/projects/lab_telemetry.py";
+    const wrap = document.createElement("div"); wrap.className = "vfm";
+    const side = document.createElement("div"); side.className = "vfm-side";
+    const list = document.createElement("div"); list.className = "vfm-list";
+    const prev = document.createElement("div"); prev.className = "vfm-prev";
+    wrap.append(side, list, prev);
+    body.appendChild(wrap);
+
+    function render() {
+      side.innerHTML = '<div style="color:#E6D1A1;font-size:11px;font-weight:700;margin-bottom:8px;">VLaaS VFS ROOTS</div>';
+      roots.forEach((r) => {
+        const b = document.createElement("button"); b.type = "button";
+        b.className = "vfm-root" + (r === curDir ? " is-on" : ""); b.textContent = r;
+        b.addEventListener("click", () => { curDir = r; selFile = null; render(); });
+        side.appendChild(b);
+      });
+      list.innerHTML = '<div style="font-size:11.5px;font-weight:700;color:#6D1838;margin-bottom:8px;">' + curDir + "</div>";
+      const dir = VFS[curDir];
+      (dir ? dir.children : []).forEach((name) => {
+        const fp = curDir + "/" + name;
+        const entry = VFS[fp];
+        const row = document.createElement("div");
+        row.className = "vfm-row" + (fp === selFile ? " is-on" : "");
+        row.innerHTML = "<span>" + name + "</span><span style='color:#8B6F36;font-size:11px;'>" + (entry?.size || "DIR") + "</span>";
+        row.addEventListener("click", () => { selFile = fp; render(); });
+        list.appendChild(row);
+      });
+      prev.innerHTML = "";
+      if (selFile && VFS[selFile] && VFS[selFile].type === "file") {
+        const hdr = document.createElement("div");
+        hdr.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;";
+        hdr.innerHTML = '<strong style="color:#E6D1A1;font-size:12px;">' + selFile.split("/").pop() + "</strong>";
+        if (/\.(py|js)$/i.test(selFile)) {
+          const ob = document.createElement("button"); ob.type = "button"; ob.className = "vbro-act"; ob.style.marginTop = "0";
+          ob.textContent = "Open in Code Studio";
+          ob.addEventListener("click", () => ctx.openCodeFile(selFile));
+          hdr.appendChild(ob);
+        }
+        const pre = document.createElement("pre"); pre.className = "vfm-pre"; pre.textContent = VFS[selFile].content;
+        prev.append(hdr, pre);
+      } else {
+        prev.innerHTML = '<div style="color:#E6D1A1;font-size:12px;">Select a file to preview its contents.</div>';
+      }
+    }
+    render();
+  }
+
+  function mountMonitor(body, ctx) {
+    body.style.padding = "14px";
+    body.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+        <div class="vbro-card-dark"><div style="color:#C5A15A;font-size:11px;">WORKSTATION</div><strong style="font-size:16px;color:#FFFDF9;">${ctx.stationId}</strong><div style="font-size:12px;color:#E6D1A1;margin-top:4px;">${ctx.stationName}</div></div>
+        <div class="vbro-card-dark"><div style="color:#C5A15A;font-size:11px;">UPS-A / UPS-B</div><strong style="font-size:16px;color:#FFFDF9;">230V · 4.8 kW</strong><div style="font-size:12px;color:#E6D1A1;margin-top:4px;">Battery 100% · N+1 ONLINE</div></div>
+        <div class="vbro-card-dark"><div style="color:#C5A15A;font-size:11px;">CRAC-01 / CRAC-02</div><strong style="font-size:16px;color:#FFFDF9;">19.4°C / 26.8°C</strong><div style="font-size:12px;color:#E6D1A1;margin-top:4px;">Humidity 44% · OPTIMAL</div></div>
+        <div class="vbro-card-dark"><div style="color:#C5A15A;font-size:11px;">K3S CLUSTER</div><strong style="font-size:16px;color:#FFFDF9;">8/8 RACKS</strong><div style="font-size:12px;color:#E6D1A1;margin-top:4px;">6 Core Pods Running</div></div>
+      </div>`;
+  }
+
+  // ===== Desktop Shell & Window Manager =====
+  const APPS = {
+    terminal: { title: "الطرفية التفاعلية", en: "Terminal", glyph: ">_", w: 660, h: 420, mount: mountTerminal },
+    code: { title: "استوديو الشيفرة", en: "Code Studio", glyph: "</>", w: 740, h: 450, mount: mountCodeStudio },
+    browser: { title: "متصفح المنار السحابي", en: "Cloud Browser", glyph: "WEB", w: 760, h: 470, mount: mountBrowser },
+    files: { title: "مدير الملفات", en: "File Manager", glyph: "DIR", w: 720, h: 430, mount: mountFileManager },
+    monitor: { title: "مراقب النظام", en: "System Monitor", glyph: "SYS", w: 580, h: 320, mount: mountMonitor }
+  };
+
+  const state = { stationId: "WS-01", stationName: STATIONS[0].name, z: 120, cascade: 0, active: null, wins: new Map() };
+  let dom = null;
+
+  function ensureShellDOM() {
+    if (dom) return dom;
+    if (!document.getElementById("vlaas-v6-os-style")) {
+      const st = document.createElement("style");
+      st.id = "vlaas-v6-os-style";
+      st.textContent = "#vlaas-os-overlay {\n  --burg-1: #6D1838; --burg-2: #4B0F26; --burg-3: #2E0918;\n  --ivory-1: #F5F0E6; --ivory-2: #FFFDF9;\n  --gold-1: #C5A15A; --gold-2: #E6D1A1; --gold-3: #8B6F36;\n  --top-h: 40px; --bar-h: 48px;\n  --font-ar: \"IBM Plex Sans Arabic\", \"Segoe UI\", Tahoma, sans-serif;\n  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n  position: fixed; inset: 0; z-index: 9500;\n  display: none; flex-direction: column; direction: rtl; overflow: hidden;\n  font-family: var(--font-ar); color: var(--ivory-1);\n  background: radial-gradient(circle at 22% 18%, var(--burg-1) 0%, var(--burg-2) 52%, var(--burg-3) 100%);\n  user-select: none; -webkit-font-smoothing: antialiased;\n}\n#vlaas-os-overlay[data-open=\"true\"] { display: flex; }\n#vlaas-os-overlay *, #vlaas-os-overlay *::before, #vlaas-os-overlay *::after { box-sizing: border-box; }\n.vos-grid {\n  position: absolute; inset: 0; z-index: 0; pointer-events: none;\n  background-image:\n    linear-gradient(to left, rgba(197,161,90,0.08) 1px, transparent 1px),\n    linear-gradient(to bottom, rgba(197,161,90,0.08) 1px, transparent 1px),\n    linear-gradient(to left, rgba(230,209,161,0.04) 1px, transparent 1px),\n    linear-gradient(to bottom, rgba(230,209,161,0.04) 1px, transparent 1px);\n  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;\n}\n.vos-grid::after {\n  content: \"M.GH.AL  |  VLaaS OS v6.0  \u2022  Al-Manar Cloud Lab\";\n  position: absolute; bottom: 66px; left: 26px;\n  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;\n  color: rgba(230,209,161,0.28); direction: ltr;\n}\n.vos-topbar {\n  position: relative; z-index: 500; height: var(--top-h); flex: 0 0 var(--top-h);\n  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px;\n  background: rgba(46,9,24,0.94); border-bottom: 1px solid rgba(197,161,90,0.45);\n}\n.vos-top-grp { display: flex; align-items: center; gap: 10px; min-width: 0; }\n.vos-ws-badge {\n  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 5px;\n  border: 1px solid var(--gold-1); background: var(--burg-1); color: var(--gold-2);\n  font-family: var(--font-mono); font-size: 12px; font-weight: 700; direction: ltr;\n}\n.vos-ws-badge::before { content: \"\"; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-2); }\n.vos-crumb { font-size: 12px; color: var(--ivory-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.vos-return-btn {\n  border: 1px solid var(--gold-1); background: linear-gradient(180deg, var(--burg-1), var(--burg-2));\n  color: var(--ivory-2); font-family: var(--font-ar); font-size: 12px; font-weight: 700;\n  padding: 5px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap;\n}\n.vos-return-btn:hover { background: var(--gold-3); border-color: var(--gold-2); }\n.vos-desktop { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }\n.vos-icons {\n  position: relative; z-index: 10; display: grid; grid-template-rows: repeat(5, max-content);\n  grid-auto-flow: column; justify-content: start; gap: 10px; padding: 18px; width: max-content;\n}\n.vos-icon {\n  width: 106px; padding: 10px 6px; border-radius: 8px; border: 1px solid transparent;\n  background: transparent; color: var(--ivory-1); display: flex; flex-direction: column;\n  align-items: center; gap: 6px; cursor: pointer; text-align: center;\n}\n.vos-icon:hover, .vos-icon:focus-visible { background: rgba(197,161,90,0.18); border-color: var(--gold-1); outline: none; }\n.vos-glyph {\n  width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center;\n  font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--gold-2);\n  background: linear-gradient(145deg, var(--burg-1), var(--burg-3));\n  border: 1px solid var(--gold-1); direction: ltr;\n}\n.vos-ic-ar { font-size: 12px; font-weight: 600; color: var(--ivory-2); }\n.vos-ic-en { font-family: var(--font-mono); font-size: 10px; color: var(--gold-2); direction: ltr; }\n.vos-win-layer { position: absolute; inset: 0; pointer-events: none; }\n.vos-win {\n  position: absolute; pointer-events: auto; display: flex; flex-direction: column;\n  min-width: 320px; min-height: 240px; max-width: calc(100vw - 8px);\n  max-height: calc(100vh - var(--top-h) - var(--bar-h) - 8px);\n  border-radius: 9px; border: 1px solid var(--gold-3); background: var(--burg-3); color: var(--ivory-1);\n  box-shadow: 0 16px 38px rgba(46,9,24,0.75); overflow: hidden;\n}\n.vos-win.is-focused { border-color: var(--gold-1); box-shadow: 0 20px 46px rgba(46,9,24,0.9); }\n.vos-win.is-min { display: none; }\n.vos-win.is-max {\n  top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;\n  width: 100% !important; height: 100% !important; max-width: none; max-height: none; border-radius: 0;\n}\n.vos-titlebar {\n  height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: space-between;\n  gap: 8px; padding: 0 10px; background: linear-gradient(90deg, var(--burg-3), var(--burg-2));\n  border-bottom: 1px solid var(--gold-3); cursor: grab; touch-action: none;\n}\n.vos-win.is-focused .vos-titlebar { background: linear-gradient(90deg, var(--burg-2), var(--burg-1)); }\n.vos-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ivory-2); }\n.vos-title-en { font-family: var(--font-mono); font-size: 11px; color: var(--gold-2); direction: ltr; }\n.vos-ctrls { display: flex; gap: 5px; }\n.vos-wbtn {\n  width: 24px; height: 22px; border-radius: 4px; border: 1px solid var(--gold-3);\n  background: var(--burg-3); color: var(--gold-2); font-family: var(--font-mono); font-size: 12px;\n  display: grid; place-items: center; cursor: pointer;\n}\n.vos-wbtn:hover { background: var(--gold-1); color: var(--burg-3); }\n.vos-body { flex: 1 1 auto; min-height: 0; overflow: auto; user-select: text; background: var(--burg-3); color: var(--ivory-1); }\n.vos-taskbar {\n  position: relative; z-index: 600; height: var(--bar-h); flex: 0 0 var(--bar-h);\n  display: flex; align-items: center; gap: 8px; padding: 0 10px;\n  background: rgba(46,9,24,0.97); border-top: 1px solid var(--gold-3);\n}\n.vos-start-btn {\n  height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--gold-2);\n  background: linear-gradient(180deg, var(--gold-1), var(--gold-3)); color: var(--burg-3);\n  font-family: var(--font-mono); font-size: 13px; font-weight: 800; cursor: pointer; direction: ltr;\n}\n.vos-pills { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; overflow-x: auto; }\n.vos-pill {\n  height: 32px; padding: 0 11px; border-radius: 5px; border: 1px solid var(--gold-3);\n  background: var(--burg-2); color: var(--ivory-1); font-family: var(--font-ar); font-size: 12px;\n  white-space: nowrap; cursor: pointer;\n}\n.vos-pill.is-active { background: var(--burg-1); border-color: var(--gold-2); color: var(--gold-2); font-weight: 700; }\n.vos-pill.is-min { opacity: 0.7; border-style: dashed; }\n.vos-tray { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }\n.vos-cluster {\n  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 999px;\n  border: 1px solid var(--gold-3); background: var(--burg-1); color: var(--gold-2);\n  font-family: var(--font-mono); font-size: 11px; direction: ltr;\n}\n.vos-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-1); }\n.vos-clock { min-width: 68px; text-align: center; font-family: var(--font-mono); font-size: 12px; color: var(--ivory-2); direction: ltr; }\n.vos-start-menu {\n  position: absolute; z-index: 650; bottom: 54px; right: 10px; width: 270px; border-radius: 8px;\n  border: 1px solid var(--gold-1); background: var(--burg-3); padding: 10px;\n  display: none; flex-direction: column; gap: 6px; box-shadow: 0 16px 36px rgba(46,9,24,0.88);\n}\n.vos-start-menu.is-open { display: flex; }\n.vos-start-head { padding: 4px 6px 8px; border-bottom: 1px solid var(--gold-3); color: var(--gold-2); font-size: 12px; display: flex; justify-content: space-between; }\n.vos-start-item {\n  width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid transparent;\n  background: var(--burg-2); color: var(--ivory-2); font-family: var(--font-ar); font-size: 13px;\n  display: flex; justify-content: space-between; cursor: pointer;\n}\n.vos-start-item:hover { background: var(--burg-1); border-color: var(--gold-1); }\n\n/* Terminal App */\n.vterm { display: flex; flex-direction: column; height: 100%; background: var(--burg-3); font-family: var(--font-mono); font-size: 12.5px; direction: ltr; text-align: left; }\n.vterm-out { flex: 1 1 auto; overflow-y: auto; padding: 12px 14px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; color: var(--ivory-1); }\n.vterm-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 10px; background: var(--burg-2); border-top: 1px solid var(--burg-1); border-bottom: 1px solid var(--burg-1); }\n.vterm-chip { background: var(--burg-3); color: var(--gold-2); border: 1px solid var(--gold-3); border-radius: 999px; padding: 3px 9px; font: inherit; font-size: 11px; cursor: pointer; }\n.vterm-chip:hover { background: var(--burg-1); border-color: var(--gold-1); color: var(--ivory-2); }\n.vterm-inrow { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--burg-3); }\n.vterm-prompt { color: var(--gold-1); font-weight: 700; white-space: nowrap; }\n.vterm-in { flex: 1; background: var(--burg-3); color: var(--ivory-2); border: none; outline: none; font: inherit; caret-color: var(--gold-1); }\n.vterm-gold { color: var(--gold-1); font-weight: 700; }\n.vterm-ok { color: var(--gold-2); }\n.vterm-muted { color: var(--gold-3); }\n.vterm-err { background: var(--burg-1); color: var(--ivory-2); padding: 2px 6px; border-radius: 4px; display: inline-block; }\n.vterm-neo { border: 1px solid var(--gold-1); background: var(--burg-2); border-radius: 8px; padding: 10px 14px; margin: 4px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; }\n\n/* Code Studio App */\n.vcode { display: flex; flex-direction: column; height: 100%; background: var(--burg-3); font-family: var(--font-mono); }\n.vcode-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; background: var(--burg-2); border-bottom: 1px solid var(--gold-3); }\n.vcode-bar select, .vcode-bar button { background: var(--burg-3); color: var(--ivory-2); border: 1px solid var(--gold-3); padding: 5px 9px; border-radius: 5px; font: inherit; font-size: 12px; cursor: pointer; }\n.vcode-run { background: var(--gold-1) !important; color: var(--burg-3) !important; border-color: var(--gold-2) !important; font-weight: 800; }\n.vcode-run:hover { background: var(--gold-2) !important; }\n.vcode-split { display: grid; grid-template-columns: 1.15fr 0.85fr; flex: 1 1 auto; min-height: 0; direction: ltr; }\n.vcode-ed { width: 100%; height: 100%; resize: none; border: 0; border-right: 1px solid var(--gold-3); padding: 12px; background: var(--burg-3); color: var(--ivory-2); font: 12.5px/1.55 var(--font-mono); outline: none; }\n.vcode-con { padding: 12px; overflow: auto; background: var(--burg-2); color: var(--ivory-1); font-size: 12px; line-height: 1.5; white-space: pre-wrap; text-align: left; }\n.vcode-warn { color: var(--gold-2); background: var(--burg-1); padding: 2px 6px; border-radius: 3px; }\n.vcode-err { color: var(--ivory-2); background: var(--burg-1); border-left: 3px solid var(--gold-1); padding: 2px 6px; }\n.vcode-ret { color: var(--gold-1); }\n\n/* Cloud Browser App */\n.vbro { display: flex; flex-direction: column; height: 100%; background: var(--ivory-1); color: var(--burg-3); }\n.vbro-bar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: var(--burg-2); border-bottom: 1px solid var(--gold-3); direction: ltr; }\n.vbro-btn { background: var(--burg-3); color: var(--gold-2); border: 1px solid var(--gold-3); border-radius: 4px; padding: 4px 8px; cursor: pointer; font-family: var(--font-mono); }\n.vbro-url { flex: 1; background: var(--burg-3); color: var(--ivory-2); border: 1px solid var(--gold-3); border-radius: 5px; padding: 5px 10px; font-family: var(--font-mono); font-size: 12px; }\n.vbro-marks { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; background: var(--burg-3); border-bottom: 1px solid var(--gold-3); direction: ltr; }\n.vbro-mark { background: var(--burg-2); color: var(--gold-2); border: 1px solid var(--gold-3); border-radius: 999px; padding: 3px 10px; font-size: 11px; cursor: pointer; font-family: var(--font-mono); }\n.vbro-mark.is-on { background: var(--burg-1); border-color: var(--gold-1); color: var(--ivory-2); }\n.vbro-view { flex: 1 1 auto; overflow: auto; padding: 14px; }\n.vbro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }\n.vbro-card { background: var(--ivory-2); border: 1px solid var(--gold-1); border-radius: 8px; padding: 12px; color: var(--burg-3); }\n.vbro-card-dark { background: var(--burg-2); border: 1px solid var(--gold-3); border-radius: 8px; padding: 11px; color: var(--ivory-1); }\n.vbro-tag { display: inline-block; background: var(--burg-1); color: var(--gold-2); border: 1px solid var(--gold-1); border-radius: 4px; padding: 2px 7px; font-size: 11px; font-family: var(--font-mono); }\n.vbro-act { margin-top: 8px; background: var(--burg-1); color: var(--ivory-2); border: 1px solid var(--gold-1); border-radius: 5px; padding: 5px 10px; font-size: 12px; cursor: pointer; }\n\n/* File Manager App */\n.vfm { display: grid; grid-template-columns: 185px 1fr 1.15fr; height: 100%; background: var(--burg-3); direction: ltr; text-align: left; }\n.vfm-side { background: var(--burg-2); border-right: 1px solid var(--gold-3); padding: 10px; overflow: auto; }\n.vfm-root { display: block; width: 100%; text-align: left; background: transparent; color: var(--ivory-1); border: 1px solid transparent; border-radius: 5px; padding: 6px 8px; margin-bottom: 4px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer; }\n.vfm-root.is-on, .vfm-root:hover { background: var(--burg-1); border-color: var(--gold-1); color: var(--gold-2); }\n.vfm-list { background: var(--ivory-1); color: var(--burg-3); padding: 10px; overflow: auto; border-right: 1px solid var(--gold-3); }\n.vfm-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; border-radius: 5px; cursor: pointer; font-family: var(--font-mono); font-size: 12px; border: 1px solid transparent; margin-bottom: 4px; background: var(--ivory-2); }\n.vfm-row.is-on, .vfm-row:hover { background: var(--gold-2); border-color: var(--gold-1); }\n.vfm-prev { background: var(--burg-3); color: var(--ivory-1); padding: 10px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }\n.vfm-pre { flex: 1; margin: 0; padding: 10px; background: var(--burg-2); border: 1px solid var(--gold-3); border-radius: 6px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ivory-2); white-space: pre-wrap; overflow: auto; }\n\n/* 3D Hall Tooltip & Floating Pill */\n#vlaas-os-tip {\n  position: fixed; z-index: 28; pointer-events: none; display: none;\n  background: #2E0918; color: #FFFDF9; border: 1.5px solid #C5A15A;\n  border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700;\n  white-space: nowrap; box-shadow: 0 8px 20px rgba(46,9,24,0.68);\n}\n#vlaas-os-pill {\n  position: fixed; bottom: 62px; left: 14px; z-index: 24;\n  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;\n  background: #6D1838; color: #FFFDF9; border: 1.5px solid #C5A15A;\n  border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 700;\n  box-shadow: 0 6px 18px rgba(46,9,24,0.58);\n}\n#vlaas-os-pill:hover { background: #4B0F26; border-color: #E6D1A1; }\n\n@media (max-width: 768px) {\n  .vos-crumb, .vos-cluster, .vos-wbtn[data-act=\"max\"] { display: none; }\n  .vos-icons { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); width: 100%; }\n  .vos-icon { width: 100%; }\n  .vos-win { top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; max-width: none; max-height: none; border-radius: 0; }\n  .vcode-split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }\n  .vfm { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }\n}";
+      document.head.appendChild(st);
+    }
+    let ov = document.getElementById("vlaas-os-overlay");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "vlaas-os-overlay";
+      ov.setAttribute("dir", "rtl");
+      ov.setAttribute("data-open", "false");
+      ov.innerHTML = `
+        <div class="vos-grid" aria-hidden="true"></div>
+        <header class="vos-topbar">
+          <div class="vos-top-grp">
+            <span class="vos-ws-badge" id="vos-ws-badge">WS-01</span>
+            <span class="vos-crumb" id="vos-crumb">M.GH.AL | VLaaS OS v6.0 — كلية المنار للعلوم والتكنولوجيا</span>
+          </div>
+          <button type="button" class="vos-return-btn" id="vos-close-btn">إغلاق والعودة للقاعة 3D</button>
+        </header>
+        <main class="vos-desktop" id="vos-desktop">
+          <nav class="vos-icons" id="vos-icons"></nav>
+          <section class="vos-win-layer" id="vos-win-layer"></section>
+        </main>
+        <aside class="vos-start-menu" id="vos-start-menu">
+          <div class="vos-start-head"><strong>VLaaS OS v6.0</strong><span id="vos-start-ws" style="direction:ltr;">WS-01</span></div>
+          <div id="vos-start-list" style="display:flex;flex-direction:column;gap:5px;"></div>
+        </aside>
+        <footer class="vos-taskbar">
+          <button type="button" class="vos-start-btn" id="vos-start-btn">VLaaS</button>
+          <div class="vos-pills" id="vos-pills"></div>
+          <div class="vos-tray">
+            <span class="vos-cluster"><span class="vos-dot"></span>CLUSTER 8/8 ONLINE</span>
+            <time class="vos-clock" id="vos-clock">00:00:00</time>
+          </div>
+        </footer>`;
+      document.body.appendChild(ov);
+    }
+    dom = {
+      ov,
+      wsBadge: ov.querySelector("#vos-ws-badge"),
+      crumb: ov.querySelector("#vos-crumb"),
+      closeBtn: ov.querySelector("#vos-close-btn"),
+      desktop: ov.querySelector("#vos-desktop"),
+      icons: ov.querySelector("#vos-icons"),
+      layer: ov.querySelector("#vos-win-layer"),
+      pills: ov.querySelector("#vos-pills"),
+      startBtn: ov.querySelector("#vos-start-btn"),
+      startMenu: ov.querySelector("#vos-start-menu"),
+      startList: ov.querySelector("#vos-start-list"),
+      startWs: ov.querySelector("#vos-start-ws"),
+      clock: ov.querySelector("#vos-clock")
+    };
+
+    Object.entries(APPS).forEach(([id, cfg]) => {
+      const ic = document.createElement("button"); ic.type = "button"; ic.className = "vos-icon";
+      ic.innerHTML = `<span class="vos-glyph">${cfg.glyph}</span><span class="vos-ic-ar">${cfg.title}</span><span class="vos-ic-en">${cfg.en}</span>`;
+      ic.addEventListener("click", () => VLaaSOS.openApp(id));
+      dom.icons.appendChild(ic);
+
+      const si = document.createElement("button"); si.type = "button"; si.className = "vos-start-item";
+      si.innerHTML = `<span>${cfg.title}</span><span style="font-size:11px;color:#E6D1A1;direction:ltr;">${cfg.en}</span>`;
+      si.addEventListener("click", () => { dom.startMenu.classList.remove("is-open"); VLaaSOS.openApp(id); });
+      dom.startList.appendChild(si);
+    });
+
+    dom.closeBtn.addEventListener("click", () => VLaaSOS.close());
+    dom.startBtn.addEventListener("click", (e) => { e.stopPropagation(); dom.startMenu.classList.toggle("is-open"); });
+    ov.addEventListener("click", (e) => { if (!e.target.closest("#vos-start-menu") && !e.target.closest("#vos-start-btn")) dom.startMenu.classList.remove("is-open"); });
+    const tickClock = () => { const d = new Date(); dom.clock.textContent = d.toTimeString().slice(0, 8); };
+    tickClock(); setInterval(tickClock, 1000);
+    return dom;
+  }
+
+  function syncPills() {
+    state.wins.forEach((w, id) => {
+      w.el.classList.toggle("is-focused", id === state.active && !w.min);
+      w.pill.classList.toggle("is-active", id === state.active && !w.min);
+      w.pill.classList.toggle("is-min", w.min);
+    });
+  }
+
+  function attachDrag(tb, id) {
+    let drag = false, sx = 0, sy = 0, ol = 0, ot = 0;
+    tb.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".vos-ctrls") || window.innerWidth <= 768) return;
+      const w = state.wins.get(id);
+      if (!w || w.max) return;
+      VLaaSOS.focusWindow(id);
+      drag = true; sx = e.clientX; sy = e.clientY;
+      ol = parseFloat(w.el.style.left) || 0; ot = parseFloat(w.el.style.top) || 0;
+      tb.setPointerCapture(e.pointerId);
+    });
+    tb.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const w = state.wins.get(id); if (!w) return;
+      const r = dom.desktop.getBoundingClientRect();
+      const nl = Math.max(0, Math.min(r.width - 120, ol + (e.clientX - sx)));
+      const nt = Math.max(0, Math.min(r.height - 40, ot + (e.clientY - sy)));
+      w.el.style.left = nl + "px"; w.el.style.top = nt + "px";
+    });
+    tb.addEventListener("pointerup", () => { drag = false; });
+    tb.addEventListener("pointercancel", () => { drag = false; });
+  }
+
+  const VLaaSOS = {
+    open(stationId, stationName) {
+      ensureShellDOM();
+      const st = STATIONS.find((x) => x.id === stationId) || STATIONS[0];
+      state.stationId = st.id;
+      state.stationName = stationName || st.name;
+      dom.wsBadge.textContent = state.stationId;
+      dom.startWs.textContent = state.stationId;
+      dom.crumb.textContent = "M.GH.AL | VLaaS OS v6.0 — " + state.stationName;
+      dom.ov.setAttribute("data-open", "true");
+      if (state.wins.size === 0) this.openApp("terminal");
+    },
+    close() {
+      ensureShellDOM();
+      dom.startMenu.classList.remove("is-open");
+      dom.ov.setAttribute("data-open", "false");
+    },
+    openApp(id, opts = {}) {
+      ensureShellDOM();
+      const cfg = APPS[id]; if (!cfg) return;
+      if (state.wins.has(id) && !opts.forceReload) {
+        const ex = state.wins.get(id);
+        ex.min = false; ex.el.classList.remove("is-min");
+        this.focusWindow(id);
+        return;
+      }
+      if (state.wins.has(id)) this.closeWindow(id);
+
+      const el = document.createElement("article"); el.className = "vos-win";
+      const dr = dom.desktop.getBoundingClientRect();
+      const off = (state.cascade++ % 5) * 24;
+      const w = Math.min(cfg.w, Math.max(320, (dr.width || 960) - 24));
+      const h = Math.min(cfg.h, Math.max(260, (dr.height || 580) - 24));
+      el.style.width = w + "px"; el.style.height = h + "px";
+      el.style.left = Math.max(12, Math.min((dr.width || 960) - w - 12, 140 + off)) + "px";
+      el.style.top = Math.max(12, Math.min((dr.height || 580) - h - 12, 22 + off)) + "px";
+      el.innerHTML = `
+        <header class="vos-titlebar">
+          <div class="vos-title"><span>${cfg.title}</span><span class="vos-title-en">${cfg.en}</span></div>
+          <div class="vos-ctrls">
+            <button type="button" class="vos-wbtn" data-act="min" title="تصغير">_</button>
+            <button type="button" class="vos-wbtn" data-act="max" title="تكبير">□</button>
+            <button type="button" class="vos-wbtn" data-act="cls" title="إغلاق">×</button>
+          </div>
+        </header>
+        <div class="vos-body"></div>`;
+      const body = el.querySelector(".vos-body");
+      const pill = document.createElement("button"); pill.type = "button"; pill.className = "vos-pill"; pill.textContent = cfg.title;
+      pill.addEventListener("click", () => {
+        const rec = state.wins.get(id);
+        if (!rec) return;
+        if (rec.min) { rec.min = false; rec.el.classList.remove("is-min"); this.focusWindow(id); }
+        else if (state.active === id) this.minimizeWindow(id);
+        else this.focusWindow(id);
+      });
+      el.addEventListener("pointerdown", () => this.focusWindow(id));
+      el.querySelector('[data-act="min"]').addEventListener("click", () => this.minimizeWindow(id));
+      el.querySelector('[data-act="max"]').addEventListener("click", () => this.toggleMaxWindow(id));
+      el.querySelector('[data-act="cls"]').addEventListener("click", () => this.closeWindow(id));
+
+      dom.layer.appendChild(el);
+      dom.pills.appendChild(pill);
+      state.wins.set(id, { el, pill, min: false, max: false });
+      attachDrag(el.querySelector(".vos-titlebar"), id);
+      cfg.mount(body, {
+        stationId: state.stationId,
+        stationName: state.stationName,
+        openFile: opts.openFile || null,
+        openCodeFile: (fp) => this.openApp("code", { openFile: fp, forceReload: true })
+      });
+      this.focusWindow(id);
+    },
+    focusWindow(id) {
+      const w = state.wins.get(id); if (!w) return;
+      state.active = id; w.el.style.zIndex = String(++state.z); syncPills();
+    },
+    minimizeWindow(id) {
+      const w = state.wins.get(id); if (!w) return;
+      w.min = true; w.el.classList.add("is-min");
+      if (state.active === id) state.active = null;
+      syncPills();
+    },
+    toggleMaxWindow(id) {
+      const w = state.wins.get(id); if (!w) return;
+      w.max = !w.max; w.el.classList.toggle("is-max", w.max); this.focusWindow(id);
+    },
+    closeWindow(id) {
+      const w = state.wins.get(id); if (!w) return;
+      w.el.remove(); w.pill.remove(); state.wins.delete(id);
+      if (state.active === id) state.active = null;
+      syncPills();
+    }
+  };
+  window.VLaaSOS = VLaaSOS;
+  window.openVLaaSOS = (d) => VLaaSOS.open(d?.stationId || "WS-01", d?.stationName);
+
+  // ===== 3D Hall Raycaster + Floating Pill Binding =====
+  function bind3DHall() {
+    const ctx = window.__VLAAS_3D__;
+    if (!ctx || !ctx.scene || !ctx.camera || !ctx.renderer || !ctx.THREE) return false;
+    const { scene, camera, renderer, THREE } = ctx;
+    const canvas = renderer.domElement;
+    if (!canvas) return false;
+    ensureShellDOM();
+
+    let tip = document.getElementById("vlaas-os-tip");
+    if (!tip) { tip = document.createElement("div"); tip.id = "vlaas-os-tip"; document.body.appendChild(tip); }
+    let pill = document.getElementById("vlaas-os-pill");
+    if (!pill) {
+      pill = document.createElement("button"); pill.id = "vlaas-os-pill"; pill.type = "button";
+      pill.textContent = "🖥️ VLaaS OS";
+      pill.addEventListener("click", (e) => { e.stopPropagation(); VLaaSOS.open("WS-01", STATIONS[0].name); });
+      document.body.appendChild(pill);
+    }
+
+    const geo = new THREE.BoxGeometry(1.9, 1.0, 1.0);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xC5A15A, transparent: true, opacity: 0, depthWrite: false });
+    const hitboxes = [];
+    DESK_LIST.forEach(([x, z], idx) => {
+      const st = STATIONS[idx];
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, 1.15, z);
+      m.rotation.y = Math.atan2(-x, -z);
+      m.userData = { vlaasStationId: st.id, vlaasStationName: st.name, deskIndex: idx };
+      scene.add(m);
+      hitboxes.push(m);
+    });
+    window.__VLAAS_OS_HITBOXES__ = hitboxes;
+
+    const raycaster = new THREE.Raycaster();
+    const ptr = new THREE.Vector2();
+    let dx = 0, dy = 0, downOk = false, lastHover = 0;
+
+    function isBlocked() {
+      const ov = document.getElementById("vlaas-os-overlay");
+      return !!(ov && ov.getAttribute("data-open") === "true");
+    }
+    function setPtr(e) {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return false;
+      ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      return true;
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (isBlocked()) { downOk = false; return; }
+      downOk = true; dx = e.clientX; dy = e.clientY;
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (isBlocked()) { tip.style.display = "none"; return; }
+      const now = performance.now();
+      if (now - lastHover < 80) return;
+      lastHover = now;
+      if (!setPtr(e)) return;
+      raycaster.setFromCamera(ptr, camera);
+      const hit = raycaster.intersectObjects(hitboxes, false)[0];
+      if (hit && hit.object.userData.vlaasStationId) {
+        canvas.style.cursor = "pointer";
+        tip.textContent = "انقر لفتح VLaaS OS — " + hit.object.userData.vlaasStationId;
+        tip.style.display = "block";
+        tip.style.left = Math.min(window.innerWidth - 220, e.clientX + 14) + "px";
+        tip.style.top = Math.max(12, e.clientY - 36) + "px";
+      } else {
+        tip.style.display = "none";
+      }
+    });
+    canvas.addEventListener("pointerup", (e) => {
+      if (!downOk) return;
+      downOk = false;
+      if (isBlocked()) return;
+      if (Math.hypot(e.clientX - dx, e.clientY - dy) >= 6) return;
+      if (!setPtr(e)) return;
+      raycaster.setFromCamera(ptr, camera);
+      const hit = raycaster.intersectObjects(hitboxes, false)[0];
+      if (hit && hit.object.userData.vlaasStationId) {
+        tip.style.display = "none";
+        const ud = hit.object.userData;
+        VLaaSOS.open(ud.vlaasStationId, ud.vlaasStationName);
+      }
+    });
+    canvas.addEventListener("pointerleave", () => { tip.style.display = "none"; downOk = false; });
+    return true;
+  }
+
+  let tries = 0;
+  const poll = setInterval(() => {
+    tries++;
+    if (bind3DHall() || tries > 80) clearInterval(poll);
+  }, 80);
+})();
+/* VLAAS_V6_OS_END */
+</script>
+<script>
+  window.addEventListener("DOMContentLoaded", function () {
+    if (window.VLaaSOS) {
+      window.VLaaSOS.open("WS-01", "محطة 01 — Python & FastAPI");
+      var btn = document.getElementById("vos-close-btn");
+      if (btn) {
+        btn.textContent = "العودة للبوابة الرئيسية";
+        btn.onclick = function () { window.location.href = "../index.html"; };
+      }
+    }
+  });
+</script>
+</body>
+</html>

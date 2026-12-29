@@ -1,0 +1,63 @@
+name: VLaaS v6.0 CI/QA
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci-qa:
+    name: Syntax Checks & Cumulative QA Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python QA dependencies
+        run: python3 -m pip install --upgrade pip pyyaml
+
+      - name: Validate JavaScript syntax
+        run: |
+          set -euo pipefail
+          node --check backend/node-api/server.js
+          node --check frontend/js/cloud-bridge.js
+          node --check frontend/sw.js
+
+      - name: Validate Python syntax
+        run: python3 -m py_compile backend/fastapi-api/main.py start_vlaas.py
+
+      - name: Run cumulative QA verification scripts
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_repo_r01.py
+          python3 scripts/verify_r02_hardware.py
+          python3 scripts/verify_r03_os.py
+          python3 scripts/verify_r05_datacenter.py
+          python3 scripts/verify_r06_backend.py
+          python3 scripts/verify_r07_living_minimap.py
+          python3 scripts/verify_r08_devops.py
+          python3 scripts/verify_r09_pwa_qa.py
+          python3 scripts/verify_r10_golden_release.py

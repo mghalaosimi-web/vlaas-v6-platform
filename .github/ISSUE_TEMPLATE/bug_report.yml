@@ -1,0 +1,47 @@
+name: Bug Report
+description: Report a defect, regression, or broken workflow in M.GH.AL | VLaaS v6.0
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue in **M.GH.AL | VLaaS v6.0** (Al-Manar College for Science & Technology).
+        Do **not** include secrets, API keys, or sensitive student data.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - 3D Lab Hall & Hardware
+        - VLaaS OS & Terminal
+        - Cloud Backend API (Node / FastAPI)
+        - Grading & SHA-256 Integrity
+        - UI / Brand Palette (Burgundy / Ivory / Gold)
+        - Offline Mode / Local Assets
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Clear summary of what happened vs. expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Run ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-Submission Checks
+      options:
+        - label: I removed all secrets, tokens, and personal identifiers.
+          required: true

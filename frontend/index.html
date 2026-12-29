@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>M.GH.AL | VLaaS v5.0 — المختبر السحابي العالمي ثلاثي الأبعاد</title>
+  <style>
+    :root { --b:#6D1838; --bd:#4B0F26; --bs:#2E0918; --iv:#F5F0E6; --ib:#FFFDF9; --g:#C5A15A; --gl:#E6D1A1; --gd:#8B6F36; }
+    * { box-sizing:border-box; font-family:"Segoe UI",Tahoma,Arial,sans-serif; }
+    html,body { margin:0; padding:0; height:100%; background:var(--iv); color:var(--bd); overflow:hidden; }
+    .app-shell { display:flex; flex-direction:column; height:100dvh; width:100vw; }
+    .topbar { background:var(--bd); color:var(--iv); border-bottom:2px solid var(--g); padding:7px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0; z-index:50; position:relative; }
+    .brand { font-weight:800; font-size:13.5px; color:var(--g); cursor:pointer; padding:5px 10px; border-radius:8px; border:1px solid rgba(197,161,90,0.45); background:var(--bs); white-space:nowrap; }
+    .nav-actions { display:flex; align-items:center; gap:8px; position:relative; }
+    .menu-toggle { appearance:none; background:var(--b); color:var(--ib); border:1.5px solid var(--g); border-radius:99px; padding:6px 14px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+    .menu-toggle:hover,.menu-toggle.open { background:var(--g); color:var(--bs); }
+    .nav-dropdown { position:absolute; top:calc(100% + 8px); left:0; min-width:255px; background:var(--bs); border:1.5px solid var(--g); border-radius:12px; padding:6px; display:none; flex-direction:column; gap:4px; box-shadow:0 14px 32px rgba(46,9,24,0.55); z-index:100; }
+    .nav-dropdown.open { display:flex; }
+    .nav-item { appearance:none; text-align:right; background:transparent; color:var(--iv); border:1px solid transparent; border-radius:8px; padding:9px 12px; font-size:13px; font-weight:600; cursor:pointer; }
+    .nav-item:hover { background:var(--b); border-color:rgba(197,161,90,0.4); }
+    .nav-item.active { background:var(--g); color:var(--bs); font-weight:800; }
+    .fs-btn { appearance:none; border:1px solid var(--g); background:transparent; color:var(--gl); padding:6px 10px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .fs-btn:hover { background:var(--b); color:var(--ib); }
+    .back-btn { appearance:none; display:none; align-items:center; gap:5px; background:var(--bs); color:var(--gl); border:1.5px solid var(--g); border-radius:99px; padding:5px 12px; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; transition:background 0.15s,color 0.15s; }
+    .back-btn.show { display:inline-flex; }
+    .back-btn:hover { background:var(--g); color:var(--bs); }
+    .home-btn { appearance:none; display:none; align-items:center; gap:4px; background:transparent; color:var(--gl); border:1px solid rgba(197,161,90,0.65); border-radius:99px; padding:5px 10px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .home-btn.show { display:inline-flex; }
+    .home-btn:hover { background:var(--b); color:var(--ib); }
+    .exit-toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%) translateY(16px); background:var(--bs); color:var(--ib); border:1.5px solid var(--g); border-radius:99px; padding:8px 18px; font-size:12.5px; font-weight:700; box-shadow:0 10px 26px rgba(46,9,24,0.5); opacity:0; pointer-events:none; transition:opacity 0.2s,transform 0.2s; z-index:200; white-space:nowrap; }
+    .exit-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .stage-wrap { position:relative; flex:1; width:100%; overflow:hidden; background:var(--iv); }
+    #portal-view { position:absolute; inset:0; overflow-y:auto; padding:18px 14px 34px; background:var(--iv); }
+    .portal-hero { max-width:1120px; margin:0 auto 18px; background:var(--bd); color:var(--iv); border:2px solid var(--g); border-radius:14px; padding:18px 16px; text-align:center; }
+    .portal-hero h1 { margin:0 0 6px; color:var(--g); font-size:clamp(17px,3vw,25px); }
+    .portal-hero p { margin:0; font-size:13px; color:var(--gl); line-height:1.6; }
+    .grid { max-width:1120px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+    button.card { appearance:none; text-align:right; font:inherit; color:var(--bd); background:var(--ib); border:2px solid var(--g); border-radius:12px; padding:15px; display:flex; flex-direction:column; gap:7px; cursor:pointer; transition:transform 0.15s,box-shadow 0.15s,background 0.15s; }
+    button.card:hover { transform:translateY(-2px); box-shadow:0 10px 22px rgba(75,15,38,0.14); background:#FAF5EA; }
+    .tag { align-self:flex-start; background:var(--b); color:var(--gl); padding:3px 10px; border-radius:99px; font-size:11px; font-weight:700; }
+    .card h3 { margin:2px 0 0; color:var(--b); font-size:16px; }
+    .card p { margin:0; font-size:12.5px; line-height:1.55; color:var(--bd); }
+    #module-frame { position:absolute; inset:0; width:100%; height:100%; border:0; display:none; background:var(--bs); }
+    @media (max-width:640px) { .fs-btn{display:none;} .brand{display:none;} .topbar{padding:6px 8px;gap:6px;} .back-btn{font-size:12px;padding:5px 10px;} .home-btn{font-size:11.5px;padding:5px 9px;} .menu-toggle{font-size:12px;padding:5px 10px;} }
+  </style>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#6D1838">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon-vlaas.svg">
+<style id="vlaas-v6-r09-index-mobile-css">
+html, body { overflow-x: hidden; }
+button, a { touch-action: manipulation; }
+@media (max-width: 768px) {
+  body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <nav class="topbar" aria-label="التنقل بين وحدات VLaaS">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+        <button type="button" id="backBtn" class="back-btn" onclick="goBack()" aria-label="رجوع إلى الواجهة السابقة"><span>→</span><span id="backBtnLabel">الرئيسية</span></button>
+        <button type="button" id="homeBtn" class="home-btn" onclick="openPortal()" aria-label="البوابة الرئيسية">⌂ الرئيسية</button>
+        <div class="brand" onclick="openPortal()">M.GH.AL | VLaaS v5.0</div>
+      </div>
+      <div class="nav-actions">
+        <button type="button" id="menuBtn" class="menu-toggle" onclick="toggleNavMenu(event)"><span>☰</span><span id="currentLabel">البوابة الرئيسية</span><span>▾</span></button>
+        <div id="navDropdown" class="nav-dropdown" role="menu">
+          <button type="button" class="nav-item active" data-mod="portal" onclick="openPortal()">البوابة الرئيسية</button>
+          <button type="button" class="nav-item" data-mod="lab-hall" onclick="openModule('lab-hall')">01 — القاعة الحية التفاعلية VLaaS v5.0</button>
+          <button type="button" class="nav-item" data-mod="digital-twin" onclick="openModule('digital-twin')">02 — التوأم الرقمي</button>
+          <button type="button" class="nav-item" data-mod="cyber-range" onclick="openModule('cyber-range')">03 — ساحة السيبراني</button>
+          <button type="button" class="nav-item" data-mod="split-workspace" onclick="openModule('split-workspace')">04 — المختبر المنقسم</button>
+          <button type="button" class="nav-item" data-mod="instructor" onclick="openModule('instructor')">05 — غرفة الأستاذ</button>
+          <button type="button" class="nav-item" data-mod="admin" onclick="openModule('admin')">06 — لوحة الإدارة</button>
+        </div>
+        <button type="button" class="fs-btn" onclick="toggleFullscreen()">ملء الشاشة</button>
+      </div>
+    </nav>
+    <div class="stage-wrap">
+      <section id="portal-view">
+        <div class="portal-hero">
+          <h1>المختبر السحابي العالمي ثلاثي الأبعاد — M.GH.AL | VLaaS v5.0</h1>
+          <p>كلية المنار للعلوم والتكنولوجيا | طُوّر عبر 5 مسارات هندسية متوازية بهوية #6D1838 / #F5F0E6 / #C5A15A</p>
+        </div>
+        <div class="grid">
+      <button type="button" class="card" onclick="openModule('lab-hall')"><span class="tag">وحدة 01 — VLaaS v5.0</span><h3>المختبر العالمي ثلاثي الأبعاد — VLaaS v5.0</h3><p>مختبر حي بنقاش تفاعلي بين مالك المختبر والمدير التنفيذي ومدير المعامل، نواة هولوغرافية مركزية، فقاعات حوار وشعاع ذهبي، صوت عربي، وخزائن Hot-Swap.</p></button>
+      <button type="button" class="card" onclick="openModule('digital-twin')"><span class="tag">وحدة 02 — Digital Twin</span><h3>التوأم الرقمي الحي (GLSL + KEDA)</h3><p>تدفق حزم ذهبية (0 → N → 0)، تقريب فائق للخوادم، ومشي واقعي.</p></button>
+      <button type="button" class="card" onclick="openModule('cyber-range')"><span class="tag">وحدة 03 — Cyber Range</span><h3>قبة وساحة الأمن السيبراني الـ3D</h3><p>عقدة Kali ← درع NetworkPolicy ← هدف DVWA، تقريب فائق ومشي داخل القبة.</p></button>
+      <button type="button" class="card" onclick="openModule('split-workspace')"><span class="tag">وحدة 04 — Click-to-Code</span><h3>مساحة المختبر المنقسمة (80% / 20%)</h3><p>محرر ملفات متعددة وطرفية معزولة، لقطات Snapshot، وتقييم تلقائي ببصمة SHA-256.</p></button>
+      <button type="button" class="card" onclick="openModule('instructor')"><span class="tag">وحدة 05 — Instructor</span><h3>غرفة عمليات الأستاذ الحية</h3><p>مراقبة القاعة، وضع الاختبار المعزول Air-Gap، معاينة الشاشة Shadow View، وتصدير CSV.</p></button>
+      <button type="button" class="card" onclick="openModule('admin')"><span class="tag">وحدة 06 — Admin</span><h3>لوحة الإدارة والتوفير الاقتصادي</h3><p>عقد k3s، منحنى KEDA 24h، تسريع Local Registry، التمدد الهجين WireGuard، وحاسبة التوفير.</p></button>
+        </div>
+      </section>
+      <iframe id="module-frame" title="VLaaS v5.0 Interactive Module" allow="fullscreen"></iframe>
+    </div>
+  </div>
+  <div id="exitToast" class="exit-toast" role="status" aria-live="polite">اضغط رجوع مرة أخرى للخروج من المختبر</div>
+  <script>
+    const MODULE_URLS = {
+  "lab-hall": "./modules/lab-hall.html",
+  "digital-twin": "./modules/digital-twin.html",
+  "cyber-range": "./modules/cyber-range.html",
+  "split-workspace": "./modules/split-workspace.html",
+  "instructor": "./modules/instructor.html",
+  "admin": "./modules/admin.html"
+};
+    const LABELS = {"portal": "البوابة الرئيسية", "lab-hall": "01 — القاعة الحية التفاعلية VLaaS v5.0", "digital-twin": "02 — التوأم الرقمي", "cyber-range": "03 — ساحة السيبراني", "split-workspace": "04 — المختبر المنقسم", "instructor": "05 — غرفة الأستاذ", "admin": "06 — لوحة الإدارة"};
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+    function closeNavMenu() { document.getElementById("navDropdown").classList.remove("open"); document.getElementById("menuBtn").classList.remove("open"); }
+    function toggleNavMenu(e) { e.stopPropagation(); const dd = document.getElementById("navDropdown"); const open = dd.classList.toggle("open"); document.getElementById("menuBtn").classList.toggle("open", open); }
+    document.addEventListener("click", () => closeNavMenu());
+    let currentView = "portal";
+    let navStack = ["portal"];
+    let lastBackPress = 0;
+    let toastTimer = null;
+
+    function safePushState(state, hash) {
+      try { window.history.pushState(state, "", hash); } catch (e) {}
+    }
+    function safeReplaceState(state, hash) {
+      try { window.history.replaceState(state, "", hash); } catch (e) {}
+    }
+    function showExitToast() {
+      const t = document.getElementById("exitToast");
+      if (!t) return;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+    function updateBackButtons() {
+      const backBtn = document.getElementById("backBtn");
+      const backLbl = document.getElementById("backBtnLabel");
+      const homeBtn = document.getElementById("homeBtn");
+      if (!backBtn || !homeBtn) return;
+      const inModule = currentView !== "portal";
+      backBtn.classList.toggle("show", inModule);
+      if (inModule) {
+        const prev = navStack.length >= 2 ? navStack[navStack.length - 2] : "portal";
+        backLbl.textContent = prev === "portal" ? "الرئيسية" : "رجوع";
+        homeBtn.classList.toggle("show", prev !== "portal");
+      } else {
+        homeBtn.classList.remove("show");
+      }
+    }
+    function setActive(k) {
+      currentView = k;
+      document.getElementById("currentLabel").textContent = LABELS[k] || k;
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.mod === k));
+      closeNavMenu();
+      updateBackButtons();
+    }
+    function renderPortal() {
+      const f = document.getElementById("module-frame");
+      f.style.display = "none";
+      f.removeAttribute("src"); f.src = "about:blank";
+      document.getElementById("portal-view").style.display = "block";
+      setActive("portal");
+    }
+    function renderModule(k) {
+      if (!MODULE_URLS[k]) return;
+      const f = document.getElementById("module-frame");
+      document.getElementById("portal-view").style.display = "none";
+      f.style.display = "block";
+      f.src = MODULE_URLS[k];
+      setActive(k);
+    }
+    function openPortal(fromPop) {
+      if (!fromPop) {
+        navStack = ["portal"];
+        if (currentView !== "portal") safePushState({ vlaasView: "portal" }, "#portal");
+        else safeReplaceState({ vlaasView: "portal" }, "#portal");
+      } else {
+        navStack = ["portal"];
+      }
+      renderPortal();
+    }
+    function openModule(k, fromPop) {
+      if (!MODULE_URLS[k]) return;
+      if (!fromPop && currentView !== k) {
+        navStack.push(k);
+        safePushState({ vlaasView: k }, "#" + k);
+      }
+      renderModule(k);
+    }
+    function goBack() {
+      const dd = document.getElementById("navDropdown");
+      if (dd && dd.classList.contains("open")) { closeNavMenu(); return; }
+      if (currentView === "portal") return;
+      navStack.pop();
+      const target = navStack.length ? navStack[navStack.length - 1] : "portal";
+      if (target === "portal") {
+        navStack = ["portal"];
+        safeReplaceState({ vlaasView: "portal" }, "#portal");
+        renderPortal();
+      } else {
+        safeReplaceState({ vlaasView: target }, "#" + target);
+        renderModule(target);
+      }
+    }
+    window.addEventListener("popstate", (e) => {
+      const dd = document.getElementById("navDropdown");
+      if (dd && dd.classList.contains("open")) {
+        closeNavMenu();
+        safePushState({ vlaasView: currentView }, "#" + currentView);
+        return;
+      }
+      const nextView = e.state && e.state.vlaasView;
+      if (nextView && nextView !== "portal" && MODULE_URLS[nextView]) {
+        if (navStack.length > 1) navStack.pop();
+        if (navStack[navStack.length - 1] !== nextView) navStack.push(nextView);
+        renderModule(nextView);
+        return;
+      }
+      if (currentView !== "portal") {
+        navStack = ["portal"];
+        renderPortal();
+        safePushState({ vlaasView: "portal", guard: true }, "#portal");
+        return;
+      }
+      const now = Date.now();
+      if (now - lastBackPress > 2000) {
+        lastBackPress = now;
+        safePushState({ vlaasView: "portal", guard: true }, "#portal");
+        showExitToast();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const dd = document.getElementById("navDropdown");
+        if (dd && dd.classList.contains("open")) closeNavMenu();
+      }
+    });
+    (function initNavigationHistory() {
+      const hashMod = (location.hash || "").replace(/^#/, "");
+      safeReplaceState({ vlaasView: "portal", guard: true }, "#portal");
+      safePushState({ vlaasView: "portal", guard: false }, "#portal");
+      if (hashMod && MODULE_URLS[hashMod]) {
+        openModule(hashMod);
+      } else {
+        updateBackButtons();
+      }
+    })();
+    function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
+  </script>
+  <script src="./js/cloud-bridge.js"></script>
+
+<script id="vlaas-v6-r09-sw-register">
+if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+  }, { once: true });
+}
+</script>
+</body>
+</html>

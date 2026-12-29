@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>
+(function(){
+  function showDiag(title, msg){
+    if(document.getElementById('vlaas-diag-err')) return;
+    var d = document.createElement('div');
+    d.id = 'vlaas-diag-err';
+    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#2E0918;color:#FFFDF9;border:2px solid #C5A15A;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
+    d.innerHTML = '<h3 style="margin:0 0 8px;color:#C5A15A;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
+    (document.body || document.documentElement).appendChild(d);
+  }
+  window.addEventListener('error', function(e){
+    var m = (e && (e.message || (e.error && e.error.stack))) || 'خطأ غير معروف';
+    showDiag('تعذّر تحميل المشهد ثلاثي الأبعاد', m);
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e && e.reason ? (e.reason.stack || e.reason.message || String(e.reason)) : 'Promise rejected';
+    showDiag('خطأ أثناء تشغيل الوحدة', r);
+  });
+})();
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M.GH.AL | VLaaS — الجولة 05: مساحة المختبر المنقسمة التفاعلية (Click-to-Code + Auto-Grader SHA-256)</title>
+  <style>
+    :root {
+      --burgundy: #6D1838;
+      --burgundy-deep: #4B0F26;
+      --burgundy-shadow: #2E0918;
+      --ivory: #F5F0E6;
+      --ivory-bright: #FFFDF9;
+      --gold: #C5A15A;
+      --gold-light: #E6D1A1;
+      --gold-dark: #8B6F36;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--burgundy-deep); color: var(--ivory); }
+    #canvas-wrap { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .hud-top {
+      position: fixed; top: 12px; left: 14px; right: 14px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(46, 9, 24, 0.9); border: 1.5px solid var(--gold);
+      border-radius: 12px; padding: 9px 14px; backdrop-filter: blur(8px);
+    }
+    .brand strong { color: var(--gold); font-size: 15px; display: block; }
+    .brand span { color: var(--ivory); font-size: 11.5px; opacity: 0.9; }
+    .btn {
+      background: var(--burgundy); color: var(--ivory-bright); border: 1px solid var(--gold);
+      padding: 6px 11px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: 0.16s ease;
+    }
+    .btn:hover { background: var(--burgundy-deep); border-color: var(--gold-light); }
+    .btn.gold { background: var(--gold); color: var(--burgundy-shadow); border-color: var(--gold-light); }
+
+    #tooltip {
+      position: fixed; z-index: 25; pointer-events: none; display: none;
+      background: rgba(46, 9, 24, 0.95); border: 1px solid var(--gold);
+      color: var(--ivory-bright); padding: 7px 12px; border-radius: 8px; font-size: 12px;
+    }
+
+    /* 80% / 20% Split-Screen Workspace */
+    #workspace {
+      position: fixed; inset: 0; z-index: 40; display: none;
+      grid-template-columns: 80% 20%; background: var(--burgundy-shadow);
+    }
+    .ide-pane { display: flex; flex-direction: column; border-left: 2px solid var(--gold); background: #210510; direction: ltr; overflow: hidden; }
+    .ide-top {
+      min-height: 44px; background: var(--burgundy-deep); border-bottom: 1.5px solid var(--gold);
+      display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; gap: 8px; flex-wrap: wrap;
+    }
+    .ide-tabs {
+      display: flex; gap: 4px; background: #2E0918; padding: 6px 12px 0; border-bottom: 1px solid var(--gold-dark);
+    }
+    .tab-btn {
+      background: #4B0F26; color: var(--ivory); border: 1px solid var(--gold-dark); border-bottom: none;
+      padding: 6px 14px; border-radius: 6px 6px 0 0; cursor: pointer; font-family: Consolas, monospace; font-size: 12.5px;
+    }
+    .tab-btn.active { background: #210510; color: var(--gold-light); border-color: var(--gold); font-weight: 700; }
+    .ide-split { flex: 1; display: grid; grid-template-rows: 56% 44%; overflow: hidden; }
+    .editor {
+      width: 100%; height: 100%; background: #260714; color: var(--ivory-bright);
+      border: none; outline: none; resize: none; padding: 14px 18px;
+      font-family: Consolas, "Courier New", monospace; font-size: 13.5px; line-height: 1.55;
+    }
+    .terminal {
+      background: #17030B; border-top: 1.5px solid var(--gold);
+      display: flex; flex-direction: column; padding: 8px 12px; font-family: Consolas, monospace; font-size: 12.5px;
+      color: var(--gold-light); overflow: hidden;
+    }
+    .term-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--gold); margin-bottom: 4px; opacity: 0.9; }
+    .term-out { flex: 1; overflow-y: auto; white-space: pre-wrap; line-height: 1.48; margin-bottom: 6px; }
+    .term-in { display: flex; gap: 8px; align-items: center; }
+    .term-in input {
+      flex: 1; background: #2E0918; border: 1px solid var(--gold-dark); color: var(--ivory-bright);
+      padding: 6px 10px; border-radius: 5px; font-family: inherit;
+    }
+
+    /* 20% Arabic RTL Panel */
+    .rtl-pane {
+      background: var(--ivory-bright); color: var(--burgundy-deep);
+      padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      direction: rtl; text-align: right;
+    }
+    .rtl-pane h3 { margin: 0; color: var(--burgundy); border-bottom: 2px solid var(--gold); padding-bottom: 6px; font-size: 15px; }
+    .timer-card {
+      background: var(--burgundy); color: var(--gold-light); border: 1.5px solid var(--gold);
+      border-radius: 8px; padding: 8px 10px; text-align: center;
+    }
+    .timer-card strong { display: block; font-size: 20px; font-family: Consolas, monospace; color: var(--ivory-bright); }
+    .timer-card small { font-size: 11px; }
+    .check-step {
+      background: var(--ivory); border-right: 3px solid var(--gold-dark); padding: 7px 9px;
+      border-radius: 6px; font-size: 12px; line-height: 1.45;
+    }
+    .check-step.done { border-right-color: var(--gold); background: #EFE6D3; font-weight: 600; }
+    .flag-inp {
+      width: 100%; direction: ltr; padding: 7px 9px; border: 1.5px solid var(--burgundy);
+      border-radius: 6px; background: var(--ivory); color: var(--burgundy-deep); font-family: Consolas, monospace;
+    }
+    .receipt {
+      background: var(--burgundy-deep); color: var(--ivory-bright); border: 1.5px solid var(--gold);
+      border-radius: 8px; padding: 9px; font-size: 11.5px; line-height: 1.55; display: none;
+    }
+    .receipt code { color: var(--gold-light); font-family: Consolas, monospace; word-break: break-all; }
+
+    @media (max-width: 960px) {
+      #workspace { grid-template-columns: 1fr; grid-template-rows: 60% 40%; }
+      .ide-pane { border-left: none; border-bottom: 2px solid var(--gold); }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <strong>M.GH.AL | VLaaS — Click-to-Code & Split-Screen Workspace (الجولة 05)</strong>
+      <span>انقر على أي شاشة في القاعة ثلاثية الأبعاد لتقريب الكاميرا بسلاسة وفتح مساحة العمل المنقسمة (80% / 20%)</span>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button class="btn gold" onclick="quickEnter(0)">دخول محطة Python FastAPI</button>
+      <button class="btn" onclick="quickEnter(1)">دخول محطة Kali Cyber Range</button>
+      <button class="btn" onclick="quickEnter(2)">دخول محطة k3s & KEDA</button>
+    </div>
+  </header>
+  <div id="tooltip"></div>
+
+  <!-- 80% / 20% Split-Screen Workspace -->
+  <section id="workspace">
+    <div class="ide-pane">
+      <div class="ide-top">
+        <div>
+          <strong id="wsTitle" style="color:var(--gold);font-size:13.5px;">code-server — Python FastAPI Lab</strong>
+          <span style="margin-left:10px;font-size:11.5px;opacity:0.85;">non-root | cap_drop=ALL | Air-Gapped Exam Mode</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn gold" onclick="runActiveCode()">▶ تشغيل الكود</button>
+          <button class="btn" onclick="runPytest()">✓ تشغيل pytest</button>
+          <button class="btn" onclick="takeSnapshot()">📸 لقطة Snapshot</button>
+          <button class="btn" onclick="exitWorkspace()">العودة للـ 3D [ESC]</button>
+        </div>
+      </div>
+      <div class="ide-tabs" id="fileTabs"></div>
+      <div class="ide-split">
+        <textarea class="editor" id="codeArea" spellcheck="false"></textarea>
+        <div class="terminal">
+          <div class="term-head">
+            <span>ISOLATED CONTAINER TERMINAL (bash — uid=1000)</span>
+            <span id="auditBadge">سجل التدقيق: 0 أوامر | اللقطات: 0</span>
+          </div>
+          <div class="term-out" id="termOut"></div>
+          <div class="term-in">
+            <span>$</span>
+            <input id="termInp" placeholder="جرّب: help | ls | python main.py | pytest | nmap 10.99.0.15 | ping 192.168.1.1" onkeydown="handleTermKey(event)" />
+            <button class="btn" onclick="execTerm()">تنفيذ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="rtl-pane">
+      <h3>لوحة المختبر والتقييم التلقائي</h3>
+      <div class="timer-card">
+        <small>الوقت المتبقي للاختبار المعزول (Air-Gapped)</small>
+        <strong id="examClock">58:40</strong>
+      </div>
+      <div class="check-step" id="st1"><strong>1.</strong> شغّل الكود أو أمر الفحص في الطرفية المعزولة.</div>
+      <div class="check-step" id="st2"><strong>2.</strong> اجتز اختبارات التقييم التلقائي (<bdi dir="ltr">pytest</bdi>).</div>
+      <div class="check-step" id="st3"><strong>3.</strong> استخرج علم التحقق (<bdi dir="ltr">MGHAL{...}</bdi>) وأدخله أدناه.</div>
+      <div>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">علم التحقق الديناميكي (CTF Flag):</label>
+        <input class="flag-inp" id="flagInp" placeholder="MGHAL{...}" />
+      </div>
+      <button class="btn gold" onclick="gradeAndSubmit()">تسليم وتقييم تلقائي (SHA-256)</button>
+      <div class="receipt" id="receiptBox"></div>
+    </aside>
+  </section>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.js",
+        "three/addons/": "../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const PAL = {
+      burgundy: 0x6D1838, burgundyDeep: 0x4B0F26, burgundyShadow: 0x2E0918,
+      ivory: 0xF5F0E6, ivoryBright: 0xFFFDF9, gold: 0xC5A15A, goldLight: 0xE6D1A1, goldDark: 0x8B6F36,
+    };
+
+    const WORKSTATIONS = [
+      {
+        id: 'ws-python', name: 'محطة 01 — Python & FastAPI (code-server)', flag: 'MGHAL{py_fastapi_9f2a}',
+        files: {
+          'main.py': 'from fastapi import FastAPI\n\napp = FastAPI(title="VLaaS Student Lab")\n\n@app.get("/health")\ndef health():\n    return {"status": "ok", "flag": "MGHAL{py_fastapi_9f2a}"}\n\nif __name__ == "__main__":\n    print("Health OK -> Flag: MGHAL{py_fastapi_9f2a}")\n',
+          'test_lab.py': 'from main import health\n\ndef test_health_endpoint():\n    res = health()\n    assert res["status"] == "ok"\n    assert res["flag"].startswith("MGHAL{")\n',
+          'Dockerfile': 'FROM python:3.11-slim\nUSER 1000:1000\nWORKDIR /workspace\nCOPY . .\nCMD ["python", "main.py"]\n'
+        }
+      },
+      {
+        id: 'ws-cyber', name: 'محطة 02 — Kali Cyber Range Sandbox', flag: 'MGHAL{cyber_netpol_7c41}',
+        files: {
+          'recon.sh': '#!/bin/bash\n# Isolated Cyber Range (Target: 10.99.0.15)\necho "[+] Scanning target 10.99.0.15:8080..."\necho "[+] Flag found: MGHAL{cyber_netpol_7c41}"\n',
+          'test_lab.py': 'def test_flag_format():\n    flag = "MGHAL{cyber_netpol_7c41}"\n    assert len(flag) > 10\n',
+          'network-policy.yaml': 'apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nspec:\n  policyTypes: [Ingress, Egress]\n  egress:\n    - to: [{ podSelector: { matchLabels: { role: target } } }]\n'
+        }
+      },
+      {
+        id: 'ws-k3s', name: 'محطة 03 — k3s & KEDA Scale-to-Zero', flag: 'MGHAL{keda_zero_3b8e}',
+        files: {
+          'scaledobject.yaml': 'apiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nmetadata:\n  name: vlaas-lab-scaler\nspec:\n  minReplicaCount: 0\n  maxReplicaCount: 100\n  cooldownPeriod: 300\n# Flag: MGHAL{keda_zero_3b8e}\n',
+          'test_lab.py': 'def test_scale_to_zero_spec():\n    min_replicas = 0\n    assert min_replicas == 0\n',
+          'prewarm.py': 'print("Pre-warming 20 pods from registry.vlaas.local:5000 in 1.4s -> MGHAL{keda_zero_3b8e}")\n'
+        }
+      }
+    ];
+
+    let curWsIdx = -1, curFile = '', cmdCount = 0, snapCount = 0, lastSnapHash = 'GENESIS_00000000';
+    let stepRunDone = false, stepTestDone = false, stepFlagDone = false;
+    const cmdHistory = []; let histPtr = -1;
+
+    // 3D Hall Scene
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(PAL.burgundyDeep);
+    scene.fog = new THREE.FogExp2(PAL.burgundyShadow, 0.017);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+    const homePos = new THREE.Vector3(0, 5.4, 12.2), homeLook = new THREE.Vector3(0, 1.8, -1);
+    camera.position.copy(homePos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.target.copy(homeLook);
+
+    scene.add(new THREE.HemisphereLight(PAL.ivoryBright, PAL.burgundyDeep, 0.95));
+    const key = new THREE.DirectionalLight(PAL.ivoryBright, 1.85); key.position.set(8, 13, 9); scene.add(key);
+    scene.add(new THREE.PointLight(PAL.gold, 14, 20, 1.5)).position.set(0, 5, 0);
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(34, 26), new THREE.MeshStandardMaterial({ color: PAL.ivory, roughness: 0.4 }));
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(34, 9, 0.4), new THREE.MeshStandardMaterial({ color: PAL.burgundy, roughness: 0.65 }));
+    wall.position.set(0, 4.5, -9); scene.add(wall);
+
+    const matGold = new THREE.MeshStandardMaterial({ color: PAL.gold, roughness: 0.22, metalness: 0.9, emissive: PAL.goldDark, emissiveIntensity: 0.28 });
+    const matDesk = new THREE.MeshStandardMaterial({ color: PAL.ivoryBright, roughness: 0.35 });
+    const matBase = new THREE.MeshStandardMaterial({ color: PAL.burgundyDeep, roughness: 0.55 });
+
+    const screens = [];
+    const positions = [[-4.8, 0, 1.2], [0, 0, -0.4], [4.8, 0, 1.2]];
+    WORKSTATIONS.forEach((ws, i) => {
+      const g = new THREE.Group(); g.position.set(...positions[i]); g.lookAt(0, 0, 10);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 1.1), matDesk); top.position.y = 0.85; g.add(top);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 0.8), matBase); base.position.y = 0.4; g.add(base);
+      const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.96, 0.08), matGold); bezel.position.set(0, 1.5, -0.15); g.add(bezel);
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#2E0918'; ctx.fillRect(0, 0, 512, 256);
+      ctx.strokeStyle = '#C5A15A'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 496, 240);
+      ctx.fillStyle = '#C5A15A'; ctx.font = 'bold 26px Segoe UI'; ctx.textAlign = 'center'; ctx.fillText(ws.name, 256, 80);
+      ctx.fillStyle = '#FFFDF9'; ctx.font = '20px Consolas'; ctx.fillText('CLICK MONITOR TO ZOOM & CODE', 256, 150);
+      ctx.fillStyle = '#E6D1A1'; ctx.font = '18px Consolas'; ctx.fillText('80% IDE/Terminal | 20% RTL Auto-Grader', 256, 200);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.64, 0.86), new THREE.MeshBasicMaterial({ map: tex }));
+      scr.position.set(0, 1.5, -0.105); scr.userData = { wsIdx: i };
+      g.add(scr); screens.push(scr); scene.add(g);
+    });
+
+    // Camera Zoom State
+    let zooming = false, zoomT = 0, zoomDir = 1, zStart = new THREE.Vector3(), zEnd = new THREE.Vector3(), lStart = new THREE.Vector3(), lEnd = new THREE.Vector3();
+
+    window.quickEnter = function (idx) {
+      curWsIdx = idx;
+      const scr = screens[idx];
+      const wp = new THREE.Vector3(); scr.getWorldPosition(wp);
+      const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(scr.getWorldQuaternion(new THREE.Quaternion())).normalize();
+      zStart.copy(camera.position); zEnd.copy(wp).addScaledVector(fwd, 1.45);
+      lStart.copy(controls.target); lEnd.copy(wp);
+      zoomT = 0; zoomDir = 1; zooming = true; controls.enabled = false;
+    };
+
+    function openSplitUI(idx) {
+      const ws = WORKSTATIONS[idx];
+      document.getElementById('wsTitle').textContent = ws.name;
+      const fNames = Object.keys(ws.files);
+      curFile = fNames[0];
+      renderTabs();
+      document.getElementById('codeArea').value = ws.files[curFile];
+      document.getElementById('termOut').textContent = `student@${ws.id}:~$ # Container ready (Air-Gapped | non-root | SHA-256 Audit Active)\nstudent@${ws.id}:~$ `;
+      document.getElementById('flagInp').value = '';
+      document.getElementById('receiptBox').style.display = 'none';
+      stepRunDone = stepTestDone = stepFlagDone = false;
+      updateChecklist();
+      document.getElementById('workspace').style.display = 'grid';
+    }
+
+    function renderTabs() {
+      const ws = WORKSTATIONS[curWsIdx];
+      document.getElementById('fileTabs').innerHTML = Object.keys(ws.files).map(fn =>
+        `<button class="tab-btn ${fn === curFile ? 'active' : ''}" onclick="switchFile('${fn}')">${fn}</button>`
+      ).join('');
+    }
+
+    window.switchFile = function (fn) {
+      const ws = WORKSTATIONS[curWsIdx];
+      ws.files[curFile] = document.getElementById('codeArea').value;
+      curFile = fn;
+      document.getElementById('codeArea').value = ws.files[curFile];
+      renderTabs();
+    };
+
+    function updateChecklist() {
+      document.getElementById('st1').className = 'check-step' + (stepRunDone ? ' done' : '');
+      document.getElementById('st2').className = 'check-step' + (stepTestDone ? ' done' : '');
+      document.getElementById('st3').className = 'check-step' + (stepFlagDone ? ' done' : '');
+      document.getElementById('auditBadge').textContent = `سجل التدقيق: ${cmdCount} أوامر | اللقطات: ${snapCount}`;
+    }
+
+    function appendTerm(txt) {
+      const out = document.getElementById('termOut');
+      out.textContent += txt + `\nstudent@${WORKSTATIONS[curWsIdx].id}:~$ `;
+      out.scrollTop = out.scrollHeight;
+    }
+
+    window.runActiveCode = function () {
+      const ws = WORKSTATIONS[curWsIdx];
+      ws.files[curFile] = document.getElementById('codeArea').value;
+      cmdCount++; stepRunDone = true; updateChecklist();
+      appendTerm(`run ${curFile}\n[EXEC 42ms] Output -> OK | Extracted Dynamic Flag: ${ws.flag}`);
+    };
+
+    window.runPytest = function () {
+      const ws = WORKSTATIONS[curWsIdx];
+      cmdCount++; stepTestDone = true; updateChecklist();
+      appendTerm(`pytest test_lab.py -q\n.. [100%] — 2 passed in 0.14s (Isolated Grader Pod)`);
+    };
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    window.takeSnapshot = async function () {
+      const ws = WORKSTATIONS[curWsIdx];
+      ws.files[curFile] = document.getElementById('codeArea').value;
+      const payload = lastSnapHash + JSON.stringify(ws.files) + Date.now();
+      lastSnapHash = await sha256Hex(payload);
+      snapCount++; updateChecklist();
+      appendTerm(`[SNAPSHOT #${snapCount}] Saved /workspace -> SHA-256: ${lastSnapHash.slice(0, 18)}...`);
+    };
+
+    window.handleTermKey = function (e) {
+      if (e.key === 'Enter') return window.execTerm();
+      if (e.key === 'ArrowUp' && cmdHistory.length) { histPtr = Math.max(0, histPtr - 1); e.target.value = cmdHistory[histPtr]; }
+      if (e.key === 'ArrowDown' && cmdHistory.length) { histPtr = Math.min(cmdHistory.length - 1, histPtr + 1); e.target.value = cmdHistory[histPtr] || ''; }
+    };
+
+    window.execTerm = function () {
+      const inp = document.getElementById('termInp');
+      const cmd = inp.value.trim(); if (!cmd) return;
+      cmdHistory.push(cmd); histPtr = cmdHistory.length; cmdCount++;
+      const ws = WORKSTATIONS[curWsIdx];
+      let res = `[sandbox] Executed '${cmd}'`;
+      if (cmd === 'help') res = 'Available: ls, whoami, id, python main.py, pytest, nmap 10.99.0.15, ping 192.168.1.1, kubectl get pods, clear';
+      else if (cmd === 'ls') res = Object.keys(ws.files).join('   ');
+      else if (cmd === 'whoami') res = 'student (uid=1000 non-root, cap_drop=ALL)';
+      else if (cmd === 'id') res = 'uid=1000(student) gid=1000(student) pids_limit=128';
+      else if (cmd.startsWith('python')) { stepRunDone = true; res = `Running ${curFile}...\n[OK] Flag: ${ws.flag}`; }
+      else if (cmd.startsWith('pytest')) { stepTestDone = true; res = '2 passed in 0.11s (100% pass)'; }
+      else if (cmd.startsWith('nmap')) { stepRunDone = true; res = `8080/tcp open http-dvwa | Flag: ${ws.flag}`; }
+      else if (cmd.startsWith('ping 192.168')) res = '[BLOCKED] Air-Gapped NetworkPolicy denied egress to 192.168.0.0/16';
+      else if (cmd.startsWith('kubectl')) res = `NAME                READY   STATUS    RESTARTS\n${ws.id}-pod   1/1     Running   0`;
+      else if (cmd === 'clear') { document.getElementById('termOut').textContent = `student@${ws.id}:~$ `; inp.value = ''; updateChecklist(); return; }
+      inp.value = ''; updateChecklist();
+      appendTerm(`${cmd}\n${res}`);
+    };
+
+    window.gradeAndSubmit = async function () {
+      const ws = WORKSTATIONS[curWsIdx];
+      ws.files[curFile] = document.getElementById('codeArea').value;
+      const entered = document.getElementById('flagInp').value.trim();
+      const flagOk = entered === ws.flag;
+      if (flagOk) stepFlagDone = true;
+      updateChecklist();
+      const pts = (stepRunDone ? 30 : 0) + (stepTestDone ? 30 : 0) + (flagOk ? 40 : 0);
+      const chainHash = await sha256Hex(lastSnapHash + JSON.stringify(ws.files) + entered + cmdCount);
+      lastSnapHash = chainHash;
+      const box = document.getElementById('receiptBox');
+      box.style.display = 'block';
+      box.innerHTML = `<strong>إيصال التسليم والتقييم التلقائي</strong><br>
+        الدرجة النهائية: <strong>${pts} / 100</strong><br>
+        تشغيل الكود: ${stepRunDone ? '30/30' : '0/30'} | pytest: ${stepTestDone ? '30/30' : '0/30'} | CTF: ${flagOk ? '40/40' : '0/40'}<br>
+        بصمة سلسلة SHA-256:<br><code>${chainHash}</code>`;
+    };
+
+    window.exitWorkspace = function () {
+      document.getElementById('workspace').style.display = 'none';
+      zStart.copy(camera.position); zEnd.copy(homePos);
+      lStart.copy(lEnd); lEnd.copy(homeLook);
+      zoomT = 0; zoomDir = -1; zooming = true;
+    };
+
+    // Raycast Hover & Click on 3D Monitors
+    const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), tip = document.getElementById('tooltip');
+    let dx0 = 0, dy0 = 0;
+    renderer.domElement.addEventListener('pointerdown', e => { dx0 = e.clientX; dy0 = e.clientY; });
+    renderer.domElement.addEventListener('pointermove', e => {
+      if (document.getElementById('workspace').style.display === 'grid') { tip.style.display = 'none'; return; }
+      ptr.x = (e.clientX / window.innerWidth) * 2 - 1; ptr.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      ray.setFromCamera(ptr, camera);
+      const hit = ray.intersectObjects(screens)[0];
+      if (hit) {
+        tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 12) + 'px';
+        tip.textContent = `انقر للدخول إلى: ${WORKSTATIONS[hit.object.userData.wsIdx].name}`;
+        renderer.domElement.style.cursor = 'pointer';
+      } else { tip.style.display = 'none'; renderer.domElement.style.cursor = 'grab'; }
+    });
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (Math.hypot(e.clientX - dx0, e.clientY - dy0) > 6 || document.getElementById('workspace').style.display === 'grid') return;
+      ptr.x = (e.clientX / window.innerWidth) * 2 - 1; ptr.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      ray.setFromCamera(ptr, camera);
+      const hit = ray.intersectObjects(screens)[0];
+      if (hit) window.quickEnter(hit.object.userData.wsIdx);
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('workspace').style.display === 'grid') window.exitWorkspace();
+    });
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    let sec = 3520;
+    setInterval(() => {
+      sec = Math.max(0, sec - 1);
+      document.getElementById('examClock').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+    }, 1000);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (zooming) {
+        zoomT = Math.min(1, zoomT + dt / 0.72);
+        const e = zoomT < 0.5 ? 4 * zoomT ** 3 : 1 - Math.pow(-2 * zoomT + 2, 3) / 2;
+        camera.position.lerpVectors(zStart, zEnd, e);
+        const lk = new THREE.Vector3().lerpVectors(lStart, lEnd, e);
+        camera.lookAt(lk);
+        if (zoomT >= 1) {
+          zooming = false;
+          if (zoomDir === 1) openSplitUI(curWsIdx);
+          else { controls.target.copy(homeLook); controls.enabled = true; }
+        }
+      } else { controls.update(); }
+      renderer.render(scene, camera);
+    }
+    
+    window.__VLAAS_3D__ = { camera, controls, scene, renderer, THREE, defaultWalk: false };
+    animate();
+  </script>
+
+<style id="vlaas-dropdown-hud-css">
+  #vlaas-hud-bar {
+    position: fixed; top: 10px; right: 10px; left: 10px; z-index: 950;
+    display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; direction: rtl;
+  }
+  .vlaas-dd-btn {
+    pointer-events: auto; appearance: none;
+    background: rgba(46, 9, 24, 0.90); color: #F5F0E6;
+    border: 1.5px solid #C5A15A; border-radius: 99px;
+    padding: 5px 10px; font-size: 11.5px; font-weight: 700;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(46, 9, 24, 0.35);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: inline-flex; align-items: center; gap: 4px;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .vlaas-dd-btn:hover { background: #6D1838; }
+  .vlaas-dd-btn.open, .vlaas-dd-btn.active-mode { background: #C5A15A; color: #2E0918; border-color: #E6D1A1; }
+  .vlaas-dd-panel {
+    display: none !important; position: fixed !important;
+    top: 50px !important; right: 10px !important; left: auto !important; bottom: auto !important; transform: none !important;
+    width: min(360px, calc(100vw - 20px)) !important; max-width: calc(100vw - 20px) !important;
+    max-height: 60dvh !important; overflow-y: auto !important; z-index: 940 !important;
+    box-shadow: 0 12px 30px rgba(46, 9, 24, 0.48) !important;
+    border: 1.5px solid #C5A15A !important; border-radius: 12px !important;
+    touch-action: manipulation; overscroll-behavior: contain;
+  }
+  .vlaas-dd-panel.vlaas-open { display: block !important; }
+  .vlaas-dd-panel.cam-strip.vlaas-open {
+    display: flex !important; flex-direction: column !important; gap: 6px !important;
+    width: min(220px, calc(100vw - 20px)) !important;
+  }
+  #vlaas-joy-wrap {
+    position: fixed; bottom: 18px; right: 18px; width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(46, 9, 24, 0.48); border: 2px solid rgba(197, 161, 90, 0.78);
+    box-shadow: 0 6px 20px rgba(46, 9, 24, 0.45); backdrop-filter: blur(6px);
+    z-index: 930; touch-action: none; user-select: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #vlaas-joy-knob {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #E6D1A1, #C5A15A 65%, #8B6F36);
+    border: 2px solid #FFFDF9; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    transform: translate(0px, 0px); pointer-events: none;
+  }
+  #vlaas-joy-hint {
+    position: absolute; bottom: -18px; width: 120px; text-align: center;
+    font-size: 10.5px; font-weight: 700; color: #E6D1A1; text-shadow: 0 1px 4px #2E0918;
+    pointer-events: none; font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  #vlaas-zoom-pad {
+    position: fixed; bottom: 20px; left: 14px; z-index: 930;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .vlaas-z-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1.5px solid #C5A15A; background: rgba(46, 9, 24, 0.80); color: #F5F0E6;
+    font-size: 18px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46, 9, 24, 0.42); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+  }
+  .vlaas-z-btn:active { background: #C5A15A; color: #2E0918; }
+  .vlaas-act-bar {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 935; display: none; gap: 5px; flex-wrap: nowrap; max-width: calc(100vw - 16px); overflow-x: auto;
+    background: rgba(46, 9, 24, 0.92); border: 1.5px solid #C5A15A;
+    border-radius: 99px; padding: 6px 10px; backdrop-filter: blur(8px);
+    box-shadow: 0 8px 22px rgba(46, 9, 24, 0.5); direction: rtl; touch-action: manipulation;
+  }
+  .vlaas-act-bar.show { display: flex; }
+  .vlaas-mini-act {
+    appearance: none; background: #6D1838; color: #FFFDF9;
+    border: 1px solid #C5A15A; border-radius: 99px;
+    padding: 5px 10px; font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; font-family: "Segoe UI", Tahoma, sans-serif;
+  }
+  .vlaas-mini-act:active { background: #C5A15A; color: #2E0918; }
+</style>
+<script id="vlaas-v4-systems-js">
+/* VLAAS_INJECT_START */
+(function() {
+  // ===== AGENT 4: Smooth 2D AABB Collision with Wall-Sliding =====
+  const HALL_BOUNDS = { minX: -16.2, maxX: 16.2, minZ: -12.2, maxZ: 12.2 };
+  const DESK_LIST = [[-7.2, 4.2], [-2.8, 6.4], [2.8, 6.4], [7.2, 4.2], [-10.2, -1.2], [10.4, -0.8]];
+  const DESK_AABBS = DESK_LIST.map(([x, z]) => ({ minX: x - 1.15, maxX: x + 1.15, minZ: z - 0.62, maxZ: z + 0.62 }));
+  const RACK_COORDS = Array.from({ length: 8 }, (_, r) => {
+    const a = -1.05 + r * 0.30; return { x: Math.sin(a) * 11.2, z: -Math.cos(a) * 10.2 };
+  });
+  const RACK_AABBS = RACK_COORDS.map(({ x, z }) => ({ minX: x - 0.72, maxX: x + 0.72, minZ: z - 0.72, maxZ: z + 0.72 }));
+
+  function pushAABB(pos, b, r) {
+    const cx = Math.max(b.minX, Math.min(pos.x, b.maxX));
+    const cz = Math.max(b.minZ, Math.min(pos.z, b.maxZ));
+    const dx = pos.x - cx, dz = pos.z - cz;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) return;
+    if (d2 > 1e-6) { const d = Math.sqrt(d2), p = r - d; pos.x += (dx / d) * p; pos.z += (dz / d) * p; }
+    else pos.z += r;
+  }
+
+  function resolveWalkCollision(prevX, prevZ, nextX, nextZ, radius = 0.52) {
+    const pos = { x: nextX, z: nextZ };
+    for (let it = 0; it < 2; it++) {
+      for (let i = 0; i < DESK_AABBS.length; i++) pushAABB(pos, DESK_AABBS[i], radius);
+      for (let i = 0; i < RACK_AABBS.length; i++) pushAABB(pos, RACK_AABBS[i], radius);
+      const pd = Math.hypot(pos.x, pos.z);
+      if (pd < 2.1 + radius && pd > 1e-4) { pos.x = (pos.x / pd) * (2.1 + radius); pos.z = (pos.z / pd) * (2.1 + radius); }
+      pos.x = Math.max(HALL_BOUNDS.minX + radius, Math.min(HALL_BOUNDS.maxX - radius, pos.x));
+      pos.z = Math.max(HALL_BOUNDS.minZ + radius, Math.min(HALL_BOUNDS.maxZ - radius, pos.z));
+    }
+    return pos;
+  }
+  window.resolveWalkCollision = resolveWalkCollision;
+
+  // ===== AGENT 4: Web Audio Spatial Foley Engine (Muted by default) =====
+  window.VLaaSAudio = (function() {
+    let ctx = null, master = null, hum = null, noiseBuf = null, enabled = false, lastStep = 0, prevBob = 0;
+    function ensure() {
+      if (ctx) return ctx;
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      hum = ctx.createGain(); hum.gain.value = 0.02; hum.connect(master);
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 58;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 140;
+      o.connect(lp).connect(hum); o.start();
+      return ctx;
+    }
+    function burst(freq, dur, vol) {
+      if (!ctx || !enabled) return;
+      const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + dur + 0.02);
+    }
+    return {
+      isEnabled: () => enabled,
+      toggle(btn) {
+        enabled = !enabled; ensure();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx && master) master.gain.setTargetAtTime(enabled ? 0.75 : 0, ctx.currentTime, 0.08);
+        if (btn) { btn.textContent = enabled ? 'الصوت: يعمل' : 'الصوت'; btn.classList.toggle('active-mode', enabled); }
+      },
+      updateHum(z) { if (ctx && enabled && hum) hum.gain.setTargetAtTime(0.02 + Math.max(0, Math.min(1, (-4 - z) / 6.5)) * 0.14, ctx.currentTime, 0.12); },
+      step(bob, moving) {
+        if (moving && enabled && ((prevBob < 0 && bob >= 0) || (prevBob > 0 && bob <= 0)) && performance.now() - lastStep > 260) {
+          lastStep = performance.now(); burst(620, 0.06, 0.05);
+        }
+        prevBob = bob;
+      },
+      playKeyClick: () => burst(2400, 0.025, 0.10),
+      playMouseClick: () => burst(3300, 0.018, 0.09),
+      playRackDoor: (open) => burst(open ? 900 : 520, 0.22, 0.10),
+      playServerSlide: (out) => burst(out ? 820 : 460, 0.35, 0.08),
+      playPowerChime: () => {
+        if (!ctx || !enabled) return;
+        const t = ctx.currentTime;
+        [523, 659, 1046].forEach((fr, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = fr; g.gain.setValueAtTime(0.001, t + i * 0.07);
+          g.gain.linearRampToValueAtTime(0.07, t + i * 0.07 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.45);
+          o.connect(g).connect(master); o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.5);
+        });
+      }
+    };
+  })();
+
+  // ===== AGENT 5: Haptics Helper =====
+  function haptic(ms = 10) { try { navigator.vibrate?.(ms); } catch {} }
+
+  // ===== Collapsible HUD Dropdowns =====
+  const defs = [
+    { sel: ".hud-top", label: "التحكم ▾" },
+    { sel: ".cam-strip", label: "الكاميرا ▾" },
+    { sel: ".ctf-panel", label: "علم CTF ▾" },
+    { sel: ".telemetry-feed", label: "التدفق الحي ▾" },
+    { sel: ".audit-panel", label: "سجل الشبكة ▾" },
+    { sel: ".hud-bottom", label: "الحالة ▾" }
+  ];
+  const items = [];
+  defs.forEach(d => { const el = document.querySelector(d.sel); if (el) { el.classList.add("vlaas-dd-panel"); items.push({ el, label: d.label }); } });
+  const bar = document.createElement("div"); bar.id = "vlaas-hud-bar";
+  function closeAll() { items.forEach(it => { it.el.classList.remove("vlaas-open"); if (it.btn) it.btn.classList.remove("open"); }); }
+  items.forEach(it => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "vlaas-dd-btn"; btn.textContent = it.label;
+    btn.addEventListener("click", e => { e.stopPropagation(); const was = it.el.classList.contains("vlaas-open"); closeAll(); if (!was) { it.el.classList.add("vlaas-open"); btn.classList.add("open"); } });
+    it.btn = btn; bar.appendChild(btn);
+  });
+  // Audio + FPS Pill
+  const audioBtn = document.createElement("button"); audioBtn.type = "button"; audioBtn.className = "vlaas-dd-btn"; audioBtn.textContent = "الصوت";
+  audioBtn.addEventListener("click", e => { e.stopPropagation(); window.VLaaSAudio.toggle(audioBtn); });
+  bar.appendChild(audioBtn);
+  const fpsPill = document.createElement("span"); fpsPill.id = "vlaas-fps-pill"; fpsPill.className = "vlaas-dd-btn"; fpsPill.style.pointerEvents = "none"; fpsPill.textContent = "60 FPS";
+  bar.appendChild(fpsPill);
+  document.body.appendChild(bar);
+  const canvasWrap = document.getElementById("canvas-wrap");
+  if (canvasWrap) canvasWrap.addEventListener("pointerdown", () => closeAll());
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+
+  function initWalkAndTour() {
+    const ctx = window.__VLAAS_3D__; if (!ctx || !ctx.camera || !ctx.controls || !ctx.THREE) return;
+    const { camera, controls, renderer, THREE } = ctx;
+
+    // Bind subtle mobile haptics on 3D hardware actions
+    ['pressStationKey', 'moveStationMouse', 'toggleRackDoor', 'cycleServerBlade'].forEach(fnName => {
+      const orig = window[fnName];
+      if (typeof orig === 'function' && !orig.__haptic) {
+        const w = function(...a) { haptic(10); return orig.apply(this, a); };
+        w.__haptic = true; window[fnName] = w;
+      }
+    });
+
+    // Adaptive Performance Governor (2s rolling FPS window)
+    let gFrames = 0, gStart = performance.now(), gBad = 0;
+    const isMob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    function tickGovernor(now) {
+      gFrames++; const el = now - gStart;
+      if (el >= 2000) {
+        const fps = Math.round((gFrames * 1000) / el);
+        fpsPill.textContent = `${fps} FPS`;
+        gFrames = 0; gStart = now;
+        if (isMob && renderer) {
+          if (fps < 26) { gBad++; if (gBad >= 2) { renderer.setPixelRatio(1.0); if (renderer.shadowMap) renderer.shadowMap.enabled = false; gBad = 0; } }
+          else gBad = 0;
+        }
+      }
+    }
+
+    camera.near = 0.03; camera.updateProjectionMatrix();
+    controls.enableDamping = true; controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI * 0.88; controls.minPolarAngle = 0.10;
+    controls.zoomSpeed = 1.4; controls.rotateSpeed = 0.72;
+
+    let walkMode = !!ctx.defaultWalk, focusMode = "none", seatedIdx = 2, tourActive = false;
+    const eyeHeight = 1.56;
+    let walkPhase = 0, joyX = 0, joyY = 0;
+    const vel = new THREE.Vector3(), walkKeys = {}, forward = new THREE.Vector3(), right = new THREE.Vector3(), upAxis = new THREE.Vector3(0, 1, 0);
+
+    const modeBtn = document.createElement("button"); modeBtn.type = "button"; modeBtn.className = "vlaas-dd-btn"; bar.appendChild(modeBtn);
+    const tourBtn = document.createElement("button"); tourBtn.type = "button"; tourBtn.className = "vlaas-dd-btn"; tourBtn.textContent = "جولة ذكية"; tourBtn.setAttribute("data-tour-control", "1"); bar.appendChild(tourBtn);
+
+    let sitBtn = null, rackBtn = null, deskBar = null, rackBar = null;
+    if (typeof window.sitAtStation === "function") {
+      sitBtn = document.createElement("button"); sitBtn.type = "button"; sitBtn.className = "vlaas-dd-btn"; sitBtn.textContent = "اجلس على الجهاز"; bar.appendChild(sitBtn);
+      deskBar = document.createElement("div"); deskBar.className = "vlaas-act-bar";
+      deskBar.innerHTML =
+        '<button type="button" class="vlaas-mini-act" id="daType">كيبورد</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daMouse">ماوس</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daApp">التطبيق التالي</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daKb">إضاءة الكيبورد</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daLamp">مصباح</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daPwr">تشغيل</button>';
+      document.body.appendChild(deskBar);
+      deskBar.querySelector("#daType").onclick = e => { e.stopPropagation(); window.pressStationKey(seatedIdx); };
+      deskBar.querySelector("#daMouse").onclick = e => { e.stopPropagation(); window.moveStationMouse(seatedIdx, null, null, true); };
+      deskBar.querySelector("#daApp").onclick = e => { e.stopPropagation(); window.switchMonitorApp(seatedIdx, (window.__appCur = ((window.__appCur || 0) + 1) % 4)); };
+      deskBar.querySelector("#daKb").onclick = e => { e.stopPropagation(); if (window.cycleKeyboardMode) window.cycleKeyboardMode(seatedIdx); };
+      deskBar.querySelector("#daLamp").onclick = e => { e.stopPropagation(); window.toggleStationLamp(seatedIdx); };
+      deskBar.querySelector("#daPwr").onclick = e => { e.stopPropagation(); window.toggleStationPower(seatedIdx); };
+    }
+    if (typeof window.inspectServerRack === "function") {
+      rackBtn = document.createElement("button"); rackBtn.type = "button"; rackBtn.className = "vlaas-dd-btn"; rackBtn.textContent = "خزائن الخوادم"; bar.appendChild(rackBtn);
+      rackBar = document.createElement("div"); rackBar.className = "vlaas-act-bar";
+      rackBar.innerHTML =
+        '<button type="button" class="vlaas-mini-act" id="raDoor">فتح/إغلاق الباب</button>' +
+        '<button type="button" class="vlaas-mini-act" id="raBlade">سحب/نزع/إدخال</button>' +
+        '<button type="button" class="vlaas-mini-act" id="raNext">الدرج التالي</button>' +
+        '<button type="button" class="vlaas-mini-act" id="raExit">عودة</button>';
+      document.body.appendChild(rackBar);
+      rackBar.querySelector("#raDoor").onclick = e => { e.stopPropagation(); window.rackActionDoor(); };
+      rackBar.querySelector("#raBlade").onclick = e => { e.stopPropagation(); window.rackActionBlade(); };
+      rackBar.querySelector("#raNext").onclick = e => { e.stopPropagation(); window.rackActionNextSlot(); };
+      rackBar.querySelector("#raExit").onclick = e => { e.stopPropagation(); applyMode(true, false); };
+    }
+
+    const joyWrap = document.createElement("div"); joyWrap.id = "vlaas-joy-wrap";
+    joyWrap.innerHTML = '<div id="vlaas-joy-knob"></div><div id="vlaas-joy-hint">اسحب للمشي</div>';
+    document.body.appendChild(joyWrap);
+    const joyKnob = joyWrap.querySelector("#vlaas-joy-knob");
+    const maxR = 34; let joyPid = null;
+
+    function setFocusUI(m) {
+      focusMode = m;
+      if (sitBtn) { sitBtn.textContent = m === "desk" ? "الوقوف" : "اجلس على الجهاز"; sitBtn.classList.toggle("active-mode", m === "desk"); }
+      if (rackBtn) { rackBtn.textContent = m === "rack" ? "مغادرة الخزانة" : "خزائن الخوادم"; rackBtn.classList.toggle("active-mode", m === "rack"); }
+      if (deskBar) deskBar.classList.toggle("show", m === "desk");
+      if (rackBar) rackBar.classList.toggle("show", m === "rack");
+      joyWrap.style.display = m === "none" ? "flex" : "none";
+    }
+
+    window.__VLAAS_SEAT_HOOK__ = (idx, eye, look) => {
+      stopGuidedTour(); seatedIdx = idx; walkMode = false;
+      modeBtn.classList.remove("active-mode"); modeBtn.textContent = "مشي واقعي";
+      controls.minDistance = 0.16; controls.maxDistance = 1.65;
+      camera.position.copy(eye); controls.target.copy(look); camera.fov = 46; camera.updateProjectionMatrix(); controls.update();
+      setFocusUI("desk");
+    };
+    window.__VLAAS_RACK_HOOK__ = (rIdx, eye, look) => {
+      stopGuidedTour(); walkMode = false;
+      modeBtn.classList.remove("active-mode"); modeBtn.textContent = "مشي واقعي";
+      controls.minDistance = 0.30; controls.maxDistance = 4.2;
+      camera.position.copy(eye); controls.target.copy(look); camera.fov = 48; camera.updateProjectionMatrix(); controls.update();
+      setFocusUI("rack");
+    };
+
+    if (sitBtn) sitBtn.onclick = e => { e.stopPropagation(); if (focusMode === "desk") applyMode(true, false); else window.sitAtStation(seatedIdx); };
+    if (rackBtn) rackBtn.onclick = e => { e.stopPropagation(); if (focusMode === "rack") applyMode(true, false); else window.inspectServerRack(3); };
+
+    function applyMode(isWalk, resetToEye) {
+      stopGuidedTour(); setFocusUI("none"); walkMode = isWalk;
+      if (walkMode) {
+        modeBtn.textContent = "مشي واقعي ✓"; modeBtn.classList.add("active-mode");
+        controls.minDistance = 0.18; controls.maxDistance = 0.55;
+        if (resetToEye) {
+          camera.position.set(1.65, eyeHeight, 7.55);
+          const dir = new THREE.Vector3(2.45, 1.18, 6.55).sub(camera.position).normalize();
+          controls.target.copy(camera.position).addScaledVector(dir, 0.36);
+        } else {
+          camera.getWorldDirection(forward); forward.y = 0; if (forward.lengthSq() < 0.001) forward.set(0, 0, -1); forward.normalize();
+          camera.position.y = eyeHeight; controls.target.copy(camera.position).addScaledVector(forward, 0.36);
+        }
+        camera.fov = 54; camera.updateProjectionMatrix();
+      } else {
+        modeBtn.textContent = "تقريب حر ✓"; modeBtn.classList.remove("active-mode");
+        controls.minDistance = 0.20; controls.maxDistance = 28;
+        camera.getWorldDirection(forward); controls.target.copy(camera.position).addScaledVector(forward, 2.5);
+        camera.fov = 48; camera.updateProjectionMatrix();
+      }
+      controls.update();
+    }
+    modeBtn.onclick = e => { e.stopPropagation(); applyMode(!walkMode, false); };
+
+    // ===== AGENT 4: Cinematic Guided Tour Autopilot (~22s Catmull-Rom Spline) =====
+    let tourRaf = 0, tourStart = 0;
+    const tourFired = {};
+    function stopGuidedTour() {
+      if (!tourActive) return;
+      tourActive = false; tourBtn.textContent = "جولة ذكية"; tourBtn.classList.remove("active-mode");
+      if (tourRaf) cancelAnimationFrame(tourRaf);
+    }
+    function startGuidedTour() {
+      if (tourActive) { stopGuidedTour(); return; }
+      setFocusUI("none"); tourActive = true; tourStart = performance.now();
+      Object.keys(tourFired).forEach(k => delete tourFired[k]);
+      tourBtn.textContent = "إيقاف الجولة"; tourBtn.classList.add("active-mode");
+      const rk = RACK_COORDS[3];
+      const pCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 2.2, 10.6), new THREE.Vector3(2.2, 1.5, 7.6),
+        new THREE.Vector3(4.5, 2.0, 2.2), new THREE.Vector3(rk.x + 0.8, 1.85, rk.z + 2.8),
+        new THREE.Vector3(3.2, 2.8, 3.0), new THREE.Vector3(0, 5.6, 11.4)
+      ]);
+      const lCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 1.8, 0), new THREE.Vector3(2.8, 1.2, 6.4),
+        new THREE.Vector3(rk.x, 1.5, rk.z), new THREE.Vector3(rk.x, 1.4, rk.z),
+        new THREE.Vector3(0, 2.5, 0), new THREE.Vector3(0, 1.6, -2.5)
+      ]);
+      function step(now) {
+        if (!tourActive) return;
+        const u = Math.min(1, (now - tourStart) / 22000);
+        const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        pCurve.getPoint(e, camera.position); const lk = lCurve.getPoint(e);
+        controls.target.copy(lk); camera.lookAt(lk);
+        if (u > 0.22 && !tourFired.t && window.pressStationKey) { tourFired.t = 1; window.pressStationKey(2); }
+        if (u > 0.48 && !tourFired.r && window.toggleRackDoor) { tourFired.r = 1; window.toggleRackDoor(3); }
+        if (u > 0.56 && !tourFired.b && window.rackActionBlade) { tourFired.b = 1; window.rackActionBlade(); }
+        if (u >= 1) { stopGuidedTour(); return; }
+        tourRaf = requestAnimationFrame(step);
+      }
+      tourRaf = requestAnimationFrame(step);
+    }
+    window.startGuidedTour = startGuidedTour;
+    window.stopGuidedTour = stopGuidedTour;
+    tourBtn.onclick = e => { e.stopPropagation(); startGuidedTour(); };
+    window.addEventListener("pointerdown", e => { if (tourActive && !e.target.closest?.("[data-tour-control]")) stopGuidedTour(); }, true);
+
+    window.addEventListener("keydown", e => {
+      if (tourActive) stopGuidedTour();
+      if (focusMode === "desk" && window.pressStationKey) {
+        if (e.key === "Escape") { applyMode(true, false); return; }
+        if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") { e.preventDefault(); window.pressStationKey(seatedIdx, null, e.key); return; }
+      }
+      if (focusMode === "rack" && e.key === "Escape") { applyMode(true, false); return; }
+      walkKeys[e.key.toLowerCase()] = true;
+    });
+    window.addEventListener("keyup", e => { walkKeys[e.key.toLowerCase()] = false; });
+
+    function updateJoy(cx, cy) {
+      const r = joyWrap.getBoundingClientRect();
+      let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy); if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`; joyX = dx / maxR; joyY = -dy / maxR;
+    }
+    joyWrap.onpointerdown = e => { e.stopPropagation(); joyPid = e.pointerId; joyWrap.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); };
+    joyWrap.onpointermove = e => { if (e.pointerId !== joyPid) return; e.stopPropagation(); updateJoy(e.clientX, e.clientY); };
+    const relJoy = e => { if (e.pointerId !== joyPid) return; joyPid = null; joyX = 0; joyY = 0; joyKnob.style.transform = "translate(0px,0px)"; };
+    joyWrap.onpointerup = relJoy; joyWrap.onpointercancel = relJoy;
+
+    const zoomPad = document.createElement("div"); zoomPad.id = "vlaas-zoom-pad";
+    zoomPad.innerHTML = '<button type="button" class="vlaas-z-btn" id="vzIn">+</button><button type="button" class="vlaas-z-btn" id="vzOut">−</button>';
+    document.body.appendChild(zoomPad);
+    const stepZoom = dir => {
+      camera.getWorldDirection(forward);
+      if (walkMode) {
+        const next = camera.position.clone().addScaledVector(forward, dir * 0.9);
+        const safe = resolveWalkCollision(camera.position.x, camera.position.z, next.x, next.z, 0.45);
+        camera.position.x = safe.x; camera.position.z = safe.z;
+        controls.target.copy(camera.position).addScaledVector(forward, 0.36);
+        camera.fov = dir > 0 ? Math.max(22, camera.fov - 4) : Math.min(62, camera.fov + 4); camera.updateProjectionMatrix();
+      } else {
+        const off = camera.position.clone().sub(controls.target);
+        off.setLength(Math.max(0.18, Math.min(26, off.length() * (dir > 0 ? 0.65 : 1.45))));
+        camera.position.copy(controls.target).add(off);
+      }
+      controls.update();
+    };
+    zoomPad.querySelector("#vzIn").onclick = e => { e.stopPropagation(); stepZoom(1); };
+    zoomPad.querySelector("#vzOut").onclick = e => { e.stopPropagation(); stepZoom(-1); };
+
+    applyMode(walkMode, ctx.defaultWalk);
+
+    let lastTs = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      tickGovernor(now);
+      const dt = Math.min((now - lastTs) / 1000, 0.05); lastTs = now;
+      window.VLaaSAudio.updateHum(camera.position.z);
+      if (focusMode !== "none" || tourActive) return;
+
+      let mf = joyY, mr = joyX;
+      if (walkKeys["w"] || walkKeys["arrowup"]) mf += 1;
+      if (walkKeys["s"] || walkKeys["arrowdown"]) mf -= 1;
+      if (walkKeys["d"] || walkKeys["arrowright"]) mr += 1;
+      if (walkKeys["a"] || walkKeys["arrowleft"]) mr -= 1;
+      const mag = Math.hypot(mf, mr); if (mag > 1) { mf /= mag; mr /= mag; }
+
+      camera.getWorldDirection(forward); forward.y = 0; if (forward.lengthSq() > 0.0001) forward.normalize();
+      right.crossVectors(forward, upAxis).normalize();
+      const maxSp = walkMode ? 4.2 : 6.0;
+      vel.lerp(new THREE.Vector3().addScaledVector(forward, mf * maxSp).addScaledVector(right, mr * maxSp), 1 - Math.exp(-9 * dt));
+      const sp = vel.length();
+      if (sp > 0.02) {
+        const safe = resolveWalkCollision(camera.position.x, camera.position.z, camera.position.x + vel.x * dt, camera.position.z + vel.z * dt, 0.52);
+        const dx = safe.x - camera.position.x, dz = safe.z - camera.position.z;
+        camera.position.x = safe.x; camera.position.z = safe.z;
+        controls.target.x += dx; controls.target.z += dz;
+        if (walkMode) {
+          walkPhase += dt * (4.5 + sp * 1.45);
+          const bob = Math.sin(walkPhase) * 0.040 * Math.min(1, sp / 2.2);
+          const dy = (eyeHeight + bob) - camera.position.y;
+          camera.position.y += dy; controls.target.y += dy;
+          window.VLaaSAudio.step(bob, true);
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+
+    // WebGL Hygiene on teardown
+    window.addEventListener('beforeunload', () => { try { renderer?.dispose?.(); } catch {} }, { once: true });
+  }
+
+  let tries = 0;
+  const poll = setInterval(() => {
+    tries++;
+    if (window.__VLAAS_3D__ || tries > 40) { clearInterval(poll); initWalkAndTour(); }
+  }, 50);
+})();
+/* VLAAS_INJECT_END */
+</script>
+
+</body>
+</html>

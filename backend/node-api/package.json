@@ -1,0 +1,19 @@
+{
+  "name": "vlaas-v6-node-api",
+  "version": "6.0.0",
+  "description": "M.GH.AL | VLaaS v6.0 Cloud Backend REST API (Node.js / Express) — Al-Manar College",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "author": "Mohammad Ghaleb Alaosimi & Arafat Al-Kamil — Al-Manar College for Science & Technology",
+  "license": "MIT"
+}

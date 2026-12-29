@@ -1,0 +1,57 @@
+========================================================================
+M.GH.AL | VLaaS v6.0 — أوامر الرفع إلى GitHub والنشر السحابي المجاني ($0)
+كلية المنار للعلوم والتكنولوجيا
+إعداد: محمد غالب العصيمي & عرفات الكامل
+========================================================================
+
+[1] إنشاء مستودع جديد فارغ على GitHub (بدون README أو .gitignore):
+    https://github.com/new
+    الاسم المقترح: vlaas-v6-platform
+
+[2] فك ضغط VLaaS_v6_GitHub_Cloud_Ready.zip وتشغيل الأوامر التالية داخل المجلد:
+
+    git init
+    git branch -M main
+    git add .
+    git commit -m "feat(release): M.GH.AL VLaaS v6.0 Golden Release — 3D AI Cloud Lab, PWA & CI/CD"
+    git remote add origin https://github.com/mghalaosimi-web/vlaas-v6-platform.git
+    git push -u origin main
+
+[3] تفعيل GitHub Pages (استضافة الواجهة الأمامية مجاناً $0):
+    - افتح: Settings -> Pages
+    - تحت Build and deployment -> Source اختر: GitHub Actions
+    - سيتم تشغيل Workflow (.github/workflows/deploy-pages.yml) تلقائياً.
+    - الرابط المباشر بعد النشر:
+      https://mghalaosimi-web.github.io/vlaas-v6-platform/
+
+[4] تفعيل قاعدة البيانات السحابية المجانية (Supabase PostgreSQL — $0):
+    - افتح: https://supabase.com/dashboard
+    - أنشئ مشروعاً جديداً، ثم افتح SQL Editor ونفّذ بالترتيب:
+      1) infra/db/schema.sql
+      2) infra/db/seed.sql
+
+[5] نشر الواجهة البرمجية الخلفية مجاناً (Render أو Railway — $0):
+    - Render: https://dashboard.render.com -> New -> Blueprint -> اربط المستودع (يقرأ render.yaml تلقائياً).
+    - أنشئ مفتاح JWT آمن محلياً قبل لصقه في متغيرات البيئة (لا تحفظه في Git):
+      openssl rand -hex 32
+    - أضف المتغيرات في لوحة Render/Railway:
+      VLAAS_JWT_SECRET=<القيمة المولدة>
+      DATABASE_URL=<رابط Supabase PostgreSQL>
+      NODE_API_PORT=8080
+      FASTAPI_PORT=8000
+
+[6] بدائل النشر الثابت الفوري ($0):
+    - Vercel: استيراد المستودع مباشرة (يقرأ vercel.json).
+    - Netlify: استيراد المستودع مباشرة (يقرأ netlify.toml).
+
+[7] تشغيل فحص الجودة الكامل محلياً (9 بوابات QA تراكمية):
+    python3 scripts/verify_repo_r01.py && \
+    python3 scripts/verify_r02_hardware.py && \
+    python3 scripts/verify_r03_os.py && \
+    python3 scripts/verify_r05_datacenter.py && \
+    python3 scripts/verify_r06_backend.py && \
+    python3 scripts/verify_r07_living_minimap.py && \
+    python3 scripts/verify_r08_devops.py && \
+    python3 scripts/verify_r09_pwa_qa.py && \
+    python3 scripts/verify_r10_golden_release.py
+========================================================================

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="vlaas-icon-title">
+  <title id="vlaas-icon-title">M.GH.AL | VLaaS v6.0</title>
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6D1838"/>
+      <stop offset="100%" stop-color="#2E0918"/>
+    </linearGradient>
+    <linearGradient id="gold-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6D1A1"/>
+      <stop offset="100%" stop-color="#C5A15A"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" fill="url(#bg-grad)"/>
+  <path d="M256 64 L404 114 Q420 120 420 138 L420 264 Q420 384 256 448 Q92 384 92 264 L92 138 Q92 120 108 114 Z"
+        fill="#4B0F26" stroke="url(#gold-grad)" stroke-width="10" stroke-linejoin="round"/>
+  <g transform="translate(256, 232)">
+    <polygon points="0,-102 90,-50 0,2 -90,-50" fill="#E6D1A1" stroke="#2E0918" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="-90,-50 0,2 0,106 -90,54" fill="#8B6F36" stroke="#2E0918" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="90,-50 0,2 0,106 90,54" fill="#C5A15A" stroke="#2E0918" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="0" cy="-102" r="5" fill="#FFFDF9"/>
+    <circle cx="0" cy="2" r="5" fill="#FFFDF9"/>
+  </g>
+  <rect x="156" y="346" width="200" height="40" rx="20" fill="#2E0918" stroke="#C5A15A" stroke-width="2"/>
+  <text x="256" y="373" text-anchor="middle" fill="#FFFDF9" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="2">VLaaS v6.0</text>
+</svg>

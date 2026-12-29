@@ -1,0 +1,60 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: vlaas-student-labs
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-student-dns-egress
+  namespace: vlaas-student-labs
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: mghal-vlaas
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-student-to-dvwa
+  namespace: vlaas-student-labs
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: vlaas-student-pod
+      vlaas.mghal.io/role: student-attacker
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: dvwa
+              vlaas.mghal.io/role: cyber-range-target
+              vlaas.mghal.io/isolated-lab: "true"
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443

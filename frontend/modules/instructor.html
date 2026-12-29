@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>
+(function(){
+  function showDiag(title, msg){
+    if(document.getElementById('vlaas-diag-err')) return;
+    var d = document.createElement('div');
+    d.id = 'vlaas-diag-err';
+    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#2E0918;color:#FFFDF9;border:2px solid #C5A15A;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
+    d.innerHTML = '<h3 style="margin:0 0 8px;color:#C5A15A;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
+    (document.body || document.documentElement).appendChild(d);
+  }
+  window.addEventListener('error', function(e){
+    var m = (e && (e.message || (e.error && e.error.stack))) || 'خطأ غير معروف';
+    showDiag('تعذّر تحميل المشهد ثلاثي الأبعاد', m);
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e && e.reason ? (e.reason.stack || e.reason.message || String(e.reason)) : 'Promise rejected';
+    showDiag('خطأ أثناء تشغيل الوحدة', r);
+  });
+})();
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M.GH.AL | VLaaS — الجولة 06: غرفة عمليات الأستاذ الحية (Instructor War Room & Shadow View)</title>
+  <style>
+    :root {
+      --burgundy: #6D1838;
+      --burgundy-deep: #4B0F26;
+      --burgundy-shadow: #2E0918;
+      --ivory: #F5F0E6;
+      --ivory-bright: #FFFDF9;
+      --gold: #C5A15A;
+      --gold-light: #E6D1A1;
+      --gold-dark: #8B6F36;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--ivory); color: var(--burgundy-deep); }
+
+    header {
+      background: var(--burgundy-deep); color: var(--ivory); border-bottom: 3px solid var(--gold);
+      padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 19px; color: var(--gold); }
+    header small { color: var(--ivory); opacity: 0.9; font-size: 12px; }
+    .btn {
+      background: var(--burgundy); color: var(--ivory-bright); border: 1.5px solid var(--gold);
+      padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 12.5px; font-weight: 700; transition: 0.16s;
+    }
+    .btn:hover { background: var(--burgundy-shadow); border-color: var(--gold-light); }
+    .btn.gold { background: var(--gold); color: var(--burgundy-shadow); border-color: var(--gold-light); }
+    .btn.airgap-on { background: var(--ivory-bright); color: var(--burgundy); border: 2px dashed var(--gold); }
+
+    main { max-width: 1280px; margin: 18px auto; padding: 0 18px 36px; display: flex; flex-direction: column; gap: 18px; }
+
+    /* Top KPI + Embedded 3D Mini-Hall Grid */
+    .top-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    .panel {
+      background: var(--ivory-bright); border: 1.5px solid var(--gold); border-radius: 12px;
+      padding: 16px; box-shadow: 0 6px 20px rgba(75, 15, 38, 0.08);
+    }
+    .panel h3 { margin: 0 0 12px; color: var(--burgundy); border-bottom: 1.5px solid var(--gold); padding-bottom: 6px; font-size: 15.5px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi {
+      background: var(--ivory); border-right: 4px solid var(--gold); border-radius: 8px; padding: 11px 12px;
+    }
+    .kpi span { display: block; font-size: 12px; color: var(--burgundy); opacity: 0.9; }
+    .kpi strong { font-size: 22px; color: var(--burgundy-deep); }
+
+    #mini3d {
+      width: 100%; height: 225px; border-radius: 10px; overflow: hidden;
+      background: var(--burgundy-shadow); border: 1.5px solid var(--gold); position: relative;
+    }
+    .mini-tag {
+      position: absolute; top: 8px; right: 10px; z-index: 5; background: rgba(46,9,24,0.86);
+      color: var(--gold-light); border: 1px solid var(--gold); padding: 3px 9px; border-radius: 99px; font-size: 11px;
+    }
+
+    /* Live Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--burgundy); color: var(--ivory-bright); padding: 10px 9px; text-align: right; border-bottom: 2px solid var(--gold); }
+    td { padding: 9px; border-bottom: 1px solid #DFD4C0; vertical-align: middle; }
+    tr:hover td { background: #F0E8D9; }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      background: var(--ivory); border: 1px solid var(--gold); color: var(--burgundy-deep);
+    }
+    .badge.dark { background: var(--burgundy-deep); color: var(--gold-light); }
+    .badge.alert { background: var(--burgundy); color: var(--ivory-bright); border: 1.5px dashed var(--gold); }
+    .bar { width: 72px; height: 7px; background: #DFD4C0; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 5px; }
+    .bar i { display: block; height: 100%; background: var(--gold); }
+
+    /* Shadow View Modal */
+    #shadowModal {
+      position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+      background: rgba(46, 9, 24, 0.78); padding: 18px;
+    }
+    .shadow-box {
+      width: min(980px, 96vw); max-height: 90vh; overflow-y: auto;
+      background: var(--ivory-bright); border: 2px solid var(--gold); border-radius: 14px; padding: 18px;
+    }
+    .shadow-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-top: 12px; }
+    .code-view {
+      background: #230612; color: var(--ivory-bright); border: 1.5px solid var(--gold); border-radius: 8px;
+      padding: 12px; font-family: Consolas, monospace; font-size: 12.5px; direction: ltr; text-align: left;
+      white-space: pre-wrap; min-height: 220px;
+    }
+    .hint-row { display: flex; gap: 8px; margin-top: 10px; }
+    .hint-row input { flex: 1; padding: 8px 10px; border: 1.5px solid var(--burgundy); border-radius: 7px; background: var(--ivory); }
+
+    @media (max-width: 900px) {
+      .top-grid, .shadow-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>M.GH.AL | VLaaS — غرفة عمليات الأستاذ الحية (الجولة 06)</h1>
+      <small>مراقبة قاعة المختبر السحابي ثلاثية الأبعاد | Shadow View | وضع الاختبار المعزول | التقييم التلقائي وتصدير CSV</small>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="btnAirgap" onclick="toggleAirgap()">🔒 تفعيل وضع الاختبار المعزول (Air-Gap)</button>
+      <button class="btn gold" onclick="prewarmAll()">⚡ تسخين استباقي للقاعة (Pre-Warm)</button>
+      <button class="btn" onclick="gradeAllStudents()">✓ تقييم جميع الطلاب تلقائياً</button>
+      <button class="btn gold" onclick="exportCsv()">⬇ تصدير كشف الدرجات (CSV)</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="top-grid">
+      <div class="panel">
+        <h3>مؤشرات القاعة الحية (كلية المنار — شعبة النظم السحابية)</h3>
+        <div class="kpi-grid">
+          <div class="kpi"><span>الحاويات النشطة الآن</span><strong id="kAct">6 / 8</strong></div>
+          <div class="kpi"><span>وضع الشبكة الأمني</span><strong id="kNet">عزل قياسي</strong></div>
+          <div class="kpi"><span>متوسط درجات التقييم التلقائي</span><strong id="kAvg">84 / 100</strong></div>
+          <div class="kpi"><span>تنبيهات تشابه الأعلام (Anti-Cheat)</span><strong id="kAlert">1 تنبيه</strong></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>التوأم الرقمي المصغّر للقاعة (3D Live Hall Sync)</h3>
+        <div id="mini3d"><span class="mini-tag" id="miniStatus">Live 3D Sync: 8 Pods</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3>جدول المراقبة الحي لطلاب القاعة (تحديث تلقائي كل ثانيتين)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الطالب</th>
+              <th>المختبر المعزول</th>
+              <th>الحالة</th>
+              <th>المعالج CPU</th>
+              <th>الذاكرة RAM</th>
+              <th>الدرجة</th>
+              <th>بصمة التسليم SHA-256</th>
+              <th>التدقيق والأمان</th>
+              <th>إجراء الأستاذ</th>
+            </tr>
+          </thead>
+          <tbody id="stuTable"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shadow View Modal -->
+  <div id="shadowModal">
+    <div class="shadow-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--gold);padding-bottom:8px;">
+        <h3 id="shTitle" style="margin:0;color:var(--burgundy);">معاينة الشاشة الحية (Shadow View)</h3>
+        <button class="btn" onclick="closeShadow()">إغلاق</button>
+      </div>
+      <div class="shadow-grid">
+        <div>
+          <strong style="font-size:13px;color:var(--burgundy);">محرر الكود الحي للطالب (Read-Only Snapshot):</strong>
+          <div class="code-view" id="shCode"></div>
+        </div>
+        <div>
+          <strong style="font-size:13px;color:var(--burgundy);">سجل الطرفية والتدقيق (Host PTY Audit Log):</strong>
+          <div class="code-view" id="shLog"></div>
+        </div>
+      </div>
+      <div class="hint-row">
+        <input id="hintInput" placeholder="أرسل تلميحاً أو توجيهاً فورياً لطرفية هذا الطالب..." />
+        <button class="btn gold" onclick="sendHint()">إرسال التوجيه للطالب</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/three.module.js" } }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const STUDENTS = [
+      { id: 'stu_101', name: 'أحمد العاصمي', lab: 'Python FastAPI', active: true, cpu: 34, ram: 248, score: 95, sha: 'a94f2c81b0e4', cheat: false,
+        code: 'from fastapi import FastAPI\napp = FastAPI()\n@app.get("/health")\ndef ok(): return {"status":"ok"}', log: '$ pytest -q\n.. [100%] 2 passed\n$ # Snapshot SHA-256 verified' },
+      { id: 'stu_102', name: 'سارة المقطري', lab: 'Kali Cyber Range', active: true, cpu: 68, ram: 612, score: 100, sha: '7e11d49c3a20', cheat: false,
+        code: '# Target Scan 10.99.0.15\n# Extracted unique flag MGHAL{7e11d4}', log: '$ nmap -p 8080 10.99.0.15\n8080/tcp open http-dvwa\n[CTF OK] +100 pts' },
+      { id: 'stu_103', name: 'يوسف الحداد', lab: 'Kali Cyber Range', active: true, cpu: 52, ram: 540, score: 40, sha: '3b08f12e9d11', cheat: true,
+        code: '# Submitted stu_102 flag!', log: '$ submit MGHAL{7e11d4}\n[CHEATING_ALERT] Flag belongs to stu_102!' },
+      { id: 'stu_104', name: 'مريم السقاف', lab: 'Docker & k3s', active: true, cpu: 29, ram: 310, score: 90, sha: 'c52a901e44f7', cheat: false,
+        code: 'apiVersion: keda.sh/v1alpha1\nkind: ScaledObject\nspec:\n  minReplicaCount: 0', log: '$ kubectl get scaledobject\nvlaas-lab   READY: True' },
+      { id: 'stu_105', name: 'خالد الشامي', lab: 'SQL & Redis', active: true, cpu: 22, ram: 270, score: 85, sha: '88f30a19c204', cheat: false,
+        code: 'SELECT * FROM lab_instances WHERE status="running";', log: '$ sqlite3 vlaas.db < query.sql\n6 rows returned' },
+      { id: 'stu_106', name: 'نور الهمداني', lab: 'Python FastAPI', active: true, cpu: 41, ram: 295, score: 92, sha: 'e14b77d2089a', cheat: false,
+        code: '@app.post("/submit")\ndef submit(flag: str): return {"ok": True}', log: '$ pytest -q\n.. [100%] 2 passed' },
+      { id: 'stu_107', name: 'عمر البعداني', lab: 'DFIR Sandbox', active: false, cpu: 0, ram: 0, score: 75, sha: '4d91a03b5c18', cheat: false,
+        code: '# Pod Scaled-to-Zero by KEDA after 5m idle', log: '[KEDA] Replicas 1 -> 0 (idle timeout)' },
+      { id: 'stu_108', name: 'هدى الصنعاني', lab: 'C++ Algorithms', active: false, cpu: 0, ram: 0, score: 88, sha: 'f03c66e81a72', cheat: false,
+        code: '// Dijkstra shortest path O((V+E) log V)', log: '[KEDA] Replicas 1 -> 0 (snapshot saved)' },
+    ];
+
+    let airgap = false;
+    let shadowIdx = -1;
+
+    // Embedded 3D Mini-Hall Twin
+    const wrap = document.getElementById('mini3d');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x2E0918);
+    const cam = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 60);
+    cam.position.set(0, 6.2, 10.5); cam.lookAt(0, 0.8, 0);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    wrap.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xFFFDF9, 0x4B0F26, 1.0));
+    const dl = new THREE.DirectionalLight(0xFFFDF9, 1.5); dl.position.set(5, 10, 6); scene.add(dl);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), new THREE.MeshStandardMaterial({ color: 0xF5F0E6, roughness: 0.45 }));
+    floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+    const airgapRingMat = new THREE.MeshBasicMaterial({ color: 0xC5A15A, wireframe: true, transparent: true, opacity: 0.0 });
+    const airgapRing = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 2.2, 24, 1, true), airgapRingMat);
+    airgapRing.position.y = 1.1; scene.add(airgapRing);
+
+    const podMeshes = [];
+    STUDENTS.forEach((s, i) => {
+      const col = i % 4, row = Math.floor(i / 4);
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 1.35, 1.15),
+        new THREE.MeshStandardMaterial({ color: 0xC5A15A, emissive: 0x8B6F36, emissiveIntensity: 0.5, roughness: 0.3 })
+      );
+      m.position.set(-3.6 + col * 2.4, 0.68, -1.6 + row * 3.2);
+      scene.add(m);
+      podMeshes.push(m);
+    });
+
+    function renderTable() {
+      const actCount = STUDENTS.filter(s => s.active).length;
+      const avg = Math.round(STUDENTS.reduce((a, b) => a + b.score, 0) / STUDENTS.length);
+      const alerts = STUDENTS.filter(s => s.cheat).length;
+      document.getElementById('kAct').textContent = `${actCount} / ${STUDENTS.length}`;
+      document.getElementById('kNet').textContent = airgap ? 'Air-Gapped (حظر كامل)' : 'عزل قياسي';
+      document.getElementById('kAvg').textContent = `${avg} / 100`;
+      document.getElementById('kAlert').textContent = `${alerts} تنبيه`;
+      document.getElementById('miniStatus').textContent = airgap ? 'Air-Gap LOCKED | 8 Pods' : `Live 3D Sync: ${actCount} Active`;
+
+      document.getElementById('stuTable').innerHTML = STUDENTS.map((s, i) => `
+        <tr>
+          <td><strong>${s.name}</strong><br><small style="opacity:0.75;">${s.id}</small></td>
+          <td>${s.lab}</td>
+          <td><span class="badge ${s.active ? (airgap ? 'dark' : '') : 'dark'}">${s.active ? (airgap ? 'Air-Gapped' : 'نشط') : 'KEDA (0)'}</span></td>
+          <td>${s.cpu}% <span class="bar"><i style="width:${s.cpu}%"></i></span></td>
+          <td>${s.ram} MB</td>
+          <td><strong>${s.score} / 100</strong></td>
+          <td><code style="font-family:Consolas,monospace;font-size:12px;">${s.sha}…</code></td>
+          <td>${s.cheat ? '<span class="badge alert">⚠ CHEATING_ALERT</span>' : '<span class="badge">سليم</span>'}</td>
+          <td><button class="btn" onclick="openShadow(${i})">👁 Shadow View</button></td>
+        </tr>
+      `).join('');
+
+      STUDENTS.forEach((s, i) => {
+        const mat = podMeshes[i].material;
+        if (!s.active) { mat.color.setHex(0x4B0F26); mat.emissiveIntensity = 0.08; }
+        else if (s.cheat) { mat.color.setHex(0x6D1838); mat.emissive.setHex(0xFFFDF9); mat.emissiveIntensity = 0.75; }
+        else { mat.color.setHex(0xC5A15A); mat.emissive.setHex(0x8B6F36); mat.emissiveIntensity = 0.55; }
+      });
+      airgapRingMat.opacity = airgap ? 0.55 : 0.0;
+    }
+
+    window.toggleAirgap = function () {
+      airgap = !airgap;
+      const b = document.getElementById('btnAirgap');
+      b.className = airgap ? 'btn airgap-on' : 'btn';
+      b.textContent = airgap ? '🔓 إيقاف وضع الاختبار المعزول (Air-Gap مفعل)' : '🔒 تفعيل وضع الاختبار المعزول (Air-Gap)';
+      renderTable();
+    };
+
+    window.prewarmAll = function () {
+      STUDENTS.forEach(s => { if (!s.active) { s.active = true; s.cpu = 18; s.ram = 220; s.log += '\n[PRE-WARM] Claimed warm pod in 1.3s'; } });
+      renderTable();
+    };
+
+    window.gradeAllStudents = function () {
+      STUDENTS.forEach(s => { if (!s.cheat && s.score < 95) s.score = Math.min(100, s.score + 5); });
+      renderTable();
+    };
+
+    function safeCsvCell(v) {
+      const s = String(v);
+      const guarded = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+      return `"${guarded.replace(/"/g, '""')}"`;
+    }
+
+    window.exportCsv = function () {
+      const header = ['student_id','name','lab','status','cpu_pct','ram_mb','score','cheating_alert','submission_sha256'];
+      const rows = STUDENTS.map(s => [
+        s.id, s.name, s.lab, s.active ? (airgap ? 'airgapped' : 'running') : 'scaled_to_zero',
+        s.cpu, s.ram, s.score, s.cheat ? 'YES' : 'NO', s.sha
+      ].map(safeCsvCell).join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VLaaS_AlManar_Grades_Report.csv'; a.click();
+    };
+
+    window.openShadow = function (idx) {
+      shadowIdx = idx;
+      const s = STUDENTS[idx];
+      document.getElementById('shTitle').textContent = `معاينة الشاشة الحية (Shadow View) — ${s.name} (${s.id})`;
+      document.getElementById('shCode').textContent = s.code;
+      document.getElementById('shLog').textContent = s.log;
+      document.getElementById('shadowModal').style.display = 'flex';
+    };
+    window.closeShadow = function () { document.getElementById('shadowModal').style.display = 'none'; shadowIdx = -1; };
+    window.sendHint = function () {
+      const inp = document.getElementById('hintInput');
+      if (shadowIdx < 0 || !inp.value.trim()) return;
+      STUDENTS[shadowIdx].log += `\n[INSTRUCTOR HINT]: ${inp.value.trim()}`;
+      document.getElementById('shLog').textContent = STUDENTS[shadowIdx].log;
+      inp.value = '';
+    };
+
+    // Live 2s jitter
+    setInterval(() => {
+      STUDENTS.forEach(s => { if (s.active) s.cpu = Math.max(12, Math.min(92, s.cpu + Math.round((Math.random() - 0.5) * 8))); });
+      renderTable();
+    }, 2000);
+
+    renderTable();
+    function animate() {
+      requestAnimationFrame(animate);
+      airgapRing.rotation.y += 0.006;
+      renderer.render(scene, cam);
+    }
+    animate();
+  </script>
+</body>
+</html>

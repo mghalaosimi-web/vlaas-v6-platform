@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: vlaas-frontend
+    runtime: static
+    staticPublishPath: ./frontend
+    buildCommand: echo "Static VLaaS v6.0 frontend ready"
+    autoDeploy: true
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*.mjs
+        name: Content-Type
+        value: application/javascript; charset=utf-8
+      - path: /*.js
+        name: Content-Type
+        value: application/javascript; charset=utf-8
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+  - type: web
+    name: vlaas-backend
+    runtime: python
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

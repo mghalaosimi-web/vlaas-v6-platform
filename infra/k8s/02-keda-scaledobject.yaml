@@ -1,0 +1,25 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: vlaas-student-pod-scaler
+  namespace: vlaas-student-labs
+  labels:
+    app.kubernetes.io/part-of: mghal-vlaas
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: vlaas-student-pod
+  pollingInterval: 15
+  cooldownPeriod: 300
+  idleReplicaCount: 0
+  minReplicaCount: 0
+  maxReplicaCount: 30
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.monitoring.svc.cluster.local:9090
+        metricName: vlaas_active_student_sessions
+        query: sum(vlaas_active_student_sessions{namespace="vlaas-student-labs"}) or vector(0)
+        threshold: "1"
+        activationThreshold: "0"

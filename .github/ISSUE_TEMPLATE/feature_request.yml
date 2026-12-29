@@ -1,0 +1,33 @@
+name: Feature Request
+description: Propose an enhancement or new lab capability for M.GH.AL | VLaaS v6.0
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest improvements for **M.GH.AL | VLaaS v6.0** (Al-Manar College for Science & Technology).
+        Proposals must preserve offline-first compatibility, zero-secret security, and the Burgundy/Ivory/Gold palette.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: Describe the academic or technical need.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Outline expected behavior and acceptance criteria.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Governance Alignment
+      options:
+        - label: Compatible with offline-first execution ($0 open-source stack).
+          required: true
+        - label: Adheres strictly to the M.GH.AL Burgundy / Ivory / Gold palette.
+          required: true

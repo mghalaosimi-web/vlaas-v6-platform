@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>
+(function(){
+  function showDiag(title, msg){
+    if(document.getElementById('vlaas-diag-err')) return;
+    var d = document.createElement('div');
+    d.id = 'vlaas-diag-err';
+    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#2E0918;color:#FFFDF9;border:2px solid #C5A15A;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
+    d.innerHTML = '<h3 style="margin:0 0 8px;color:#C5A15A;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
+    (document.body || document.documentElement).appendChild(d);
+  }
+  window.addEventListener('error', function(e){
+    var m = (e && (e.message || (e.error && e.error.stack))) || 'خطأ غير معروف';
+    showDiag('تعذّر تحميل المشهد ثلاثي الأبعاد', m);
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e && e.reason ? (e.reason.stack || e.reason.message || String(e.reason)) : 'Promise rejected';
+    showDiag('خطأ أثناء تشغيل الوحدة', r);
+  });
+})();
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M.GH.AL | VLaaS — الجولة 03: التوأم الرقمي الحي ثلاثي الأبعاد (GLSL + KEDA)</title>
+  <style>
+    :root {
+      --burgundy: #6D1838;
+      --burgundy-deep: #4B0F26;
+      --burgundy-shadow: #2E0918;
+      --ivory: #F5F0E6;
+      --ivory-bright: #FFFDF9;
+      --gold: #C5A15A;
+      --gold-light: #E6D1A1;
+      --gold-dark: #8B6F36;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--burgundy-deep); color: var(--ivory); }
+    #canvas-wrap { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .hud-top {
+      position: fixed; top: 12px; left: 14px; right: 14px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(46, 9, 24, 0.9); border: 1.5px solid var(--gold);
+      border-radius: 12px; padding: 9px 14px; backdrop-filter: blur(8px);
+    }
+    .brand strong { color: var(--gold); font-size: 15px; display: block; }
+    .brand span { color: var(--ivory); font-size: 11.5px; opacity: 0.9; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: var(--burgundy); color: var(--ivory-bright); border: 1px solid var(--gold);
+      padding: 6px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: 0.16s ease;
+    }
+    .btn:hover { background: var(--burgundy-deep); border-color: var(--gold-light); }
+    .btn.gold { background: var(--gold); color: var(--burgundy-shadow); border-color: var(--gold-light); }
+    .btn.active { box-shadow: 0 0 0 2px var(--ivory-bright) inset; }
+
+    /* Live KEDA Event Stream Panel */
+    .telemetry-feed {
+      position: fixed; top: 74px; left: 14px; z-index: 20; width: 270px;
+      background: rgba(46, 9, 24, 0.88); border: 1px solid var(--gold);
+      border-radius: 10px; padding: 10px 12px; backdrop-filter: blur(6px); font-size: 12px;
+    }
+    .telemetry-feed h4 { margin: 0 0 8px; color: var(--gold); font-size: 13px; border-bottom: 1px solid var(--gold-dark); padding-bottom: 4px; }
+    .ev-list { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .ev-item { background: rgba(109, 24, 56, 0.55); border-right: 3px solid var(--gold); padding: 5px 7px; border-radius: 4px; font-size: 11.5px; }
+    .ev-item.warn { border-right-color: var(--ivory-bright); background: rgba(109, 24, 56, 0.9); }
+
+    .cam-strip {
+      position: fixed; top: 74px; right: 14px; z-index: 20;
+      display: flex; flex-direction: column; gap: 6px;
+      background: rgba(46, 9, 24, 0.86); border: 1px solid var(--gold-dark);
+      border-radius: 10px; padding: 8px; backdrop-filter: blur(6px);
+    }
+    .cam-strip small { color: var(--gold-light); font-size: 11px; text-align: center; }
+
+    .hud-bottom {
+      position: fixed; bottom: 12px; left: 14px; right: 14px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(46, 9, 24, 0.9); border: 1px solid var(--gold);
+      border-radius: 10px; padding: 8px 14px; font-size: 12px;
+    }
+    .metric { margin-left: 12px; }
+    .metric b { color: var(--gold); }
+    .pill { background: var(--burgundy); border: 1px solid var(--gold); padding: 2px 8px; border-radius: 99px; color: var(--gold-light); font-weight: 700; }
+
+    #view-2d {
+      position: fixed; inset: 0; z-index: 15; display: none;
+      background: radial-gradient(circle at 50% 45%, #5c1430 0%, #2E0918 100%);
+      padding: 86px 24px 68px; overflow-y: auto;
+    }
+    .grid-2d { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .card-2d { background: var(--ivory); color: var(--burgundy-deep); border: 2px solid var(--gold); border-radius: 10px; padding: 14px; cursor: pointer; }
+    .card-2d.idle { background: var(--burgundy-deep); color: var(--ivory); border-color: var(--gold-dark); }
+    .bar-bg { height: 7px; background: rgba(75,15,38,0.22); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--gold); transition: width 0.4s; }
+  </style>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <strong>M.GH.AL | VLaaS — التوأم الرقمي الحي ثلاثي الأبعاد (الجولة 03)</strong>
+      <span>شيدر GLSL لتدفق الحزم الذهبية | تصفير KEDA المتدرج (0 → N → 0) | مؤشرات CPU/RAM حية على الخوادم</span>
+    </div>
+    <div class="row">
+      <button class="btn gold" onclick="triggerStaggeredLaunch()">إطلاق تدريجي (0 → N)</button>
+      <button class="btn" onclick="triggerExamPeak()">ذروة اختبار (CPU ≥ 85%)</button>
+      <button class="btn" onclick="triggerScaleToZero()">تصفير KEDA (N → 0)</button>
+      <button class="btn active" id="tUltra" onclick="setTier('ULTRA')">3D Ultra</button>
+      <button class="btn" id="tLite" onclick="setTier('LITE')">3D Lite</button>
+      <button class="btn" id="t2D" onclick="setTier('2D')">2D Instant</button>
+    </div>
+  </header>
+
+  <aside class="telemetry-feed">
+    <h4>سجل التوأم الرقمي الحي (1 Hz)</h4>
+    <div class="ev-list" id="evList"></div>
+  </aside>
+
+  <nav class="cam-strip">
+    <small>الكاميرا</small>
+    <button class="btn" onclick="fly('overview')">0: القاعة</button>
+    <button class="btn" onclick="fly('cloud')">C: السحابة</button>
+    <button class="btn" onclick="fly('racks')">R: الخوادم</button>
+    <button class="btn" onclick="fly('dome')">D: السيبراني</button>
+  </nav>
+
+  <section id="view-2d">
+    <div style="max-width:1080px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:var(--gold);">وضع التوأم الرقمي الفوري (2D Instant Mode) — للأجهزة الضعيفة</h3>
+      <span style="font-size:12.5px;">انقر على أي بطاقة لتشغيل أو إيقاف الحاوية لحظياً</span>
+    </div>
+    <div class="grid-2d" id="grid2d"></div>
+  </section>
+
+  <footer class="hud-bottom">
+    <div>
+      <span class="metric">الحاويات: <b id="mAct">0 / 6</b></span>
+      <span class="metric">متوسط CPU: <b id="mCpu">0%</b></span>
+      <span class="metric">الذاكرة: <b id="mRam">0 MB</b></span>
+      <span class="metric">التوفير الحالي: <b id="mSave">100%</b></span>
+      <span class="pill" id="mFps">60 FPS | 3D Ultra</span>
+    </div>
+    <span style="color:var(--gold-light);">WS: /ws/telemetry/3d (Live Local Engine) | تحكم: Orbit 360° + WASD</span>
+  </footer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/three.module.js",
+        "three/addons/": "../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const PAL = {
+      burgundy: 0x6D1838, burgundyDeep: 0x4B0F26, burgundyShadow: 0x2E0918,
+      ivory: 0xF5F0E6, ivoryBright: 0xFFFDF9, gold: 0xC5A15A, goldLight: 0xE6D1A1, goldDark: 0x8B6F36,
+    };
+
+    const NODES = [
+      { id: 'ws-01', name: 'محطة 01 — Python FastAPI', state: 'RUNNING', targetAct: 1, act: 1, cpu: 36, ram: 52, ramMax: 512 },
+      { id: 'ws-02', name: 'محطة 02 — C++ Algorithms', state: 'RUNNING', targetAct: 1, act: 1, cpu: 28, ram: 44, ramMax: 512 },
+      { id: 'ws-03', name: 'محطة 03 — Docker & k3s', state: 'SCALED_ZERO', targetAct: 0, act: 0, cpu: 0, ram: 0, ramMax: 512 },
+      { id: 'ws-04', name: 'محطة 04 — SQL & Redis', state: 'RUNNING', targetAct: 1, act: 1, cpu: 24, ram: 38, ramMax: 512 },
+      { id: 'cyber-01', name: 'ساحة 05 — Kali Attacker', state: 'RUNNING', targetAct: 1, act: 1, cpu: 68, ram: 74, ramMax: 1024 },
+      { id: 'cyber-02', name: 'ساحة 06 — DFIR Sandbox', state: 'SCALED_ZERO', targetAct: 0, act: 0, cpu: 0, ram: 0, ramMax: 1024 },
+    ];
+
+    let tier = 'ULTRA';
+    let peakMode = false;
+    let flying = false, flyT = 0;
+    const fStartPos = new THREE.Vector3(), fEndPos = new THREE.Vector3(), fStartLook = new THREE.Vector3(), fEndLook = new THREE.Vector3();
+    const keys = {};
+
+    function logEvent(msg, warn = false) {
+      const box = document.getElementById('evList');
+      const d = document.createElement('div');
+      d.className = 'ev-item' + (warn ? ' warn' : '');
+      const ts = new Date().toLocaleTimeString('ar-SA', { hour12: false });
+      d.textContent = `[${ts}] ${msg}`;
+      box.prepend(d);
+      while (box.children.length > 8) box.removeChild(box.lastChild);
+    }
+
+    // Custom GLSL Conduit Material (Traveling Bright-Ivory Packets on Gold Tube)
+    function makeConduitShader() {
+      return new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uBase: { value: new THREE.Color(PAL.burgundyDeep) },
+          uGold: { value: new THREE.Color(PAL.gold) },
+          uPeak: { value: new THREE.Color(PAL.ivoryBright) },
+          uActivity: { value: 0.1 },
+          uFlow: { value: 0.2 },
+          uAlert: { value: 0.0 },
+        },
+        vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `
+          uniform float uTime, uActivity, uFlow, uAlert;
+          uniform vec3 uBase, uGold, uPeak;
+          varying vec2 vUv;
+          void main() {
+            float wave = 0.5 + 0.5 * sin((vUv.x * 20.0) - uTime * uFlow * 6.2831);
+            float packet = smoothstep(0.66, 0.98, wave);
+            float alertPulse = uAlert > 0.0 ? (0.5 + 0.5 * sin(uTime * 18.0)) * uAlert : 0.0;
+            vec3 col = mix(uBase, uGold, uActivity);
+            col = mix(col, uPeak, clamp(packet * uActivity * 0.9 + alertPulse * 0.55, 0.0, 1.0));
+            float alpha = mix(0.14, 0.95, clamp(uActivity * 0.65 + packet * uActivity * 0.5, 0.0, 1.0));
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      });
+    }
+
+    // Scene Setup
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(PAL.burgundyDeep);
+    scene.fog = new THREE.FogExp2(PAL.burgundyShadow, 0.015);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 7.2, 16.8);
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.shadowMap.enabled = true;
+      document.getElementById('canvas-wrap').appendChild(renderer.domElement);
+    } catch { setTier('2D'); }
+
+    const controls = renderer ? new OrbitControls(camera, renderer.domElement) : null;
+    if (controls) { controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.48; controls.target.set(0, 2.4, -1); }
+
+    // Warm Studio Lighting
+    scene.add(new THREE.HemisphereLight(PAL.ivoryBright, PAL.burgundyDeep, 0.9));
+    const keyLight = new THREE.DirectionalLight(PAL.ivoryBright, 1.85);
+    keyLight.position.set(10, 15, 10); keyLight.castShadow = true; scene.add(keyLight);
+    scene.add(new THREE.DirectionalLight(PAL.goldLight, 0.7)).position.set(-12, 8, -10);
+    const cloudPt = new THREE.PointLight(PAL.gold, 18, 24, 1.5); cloudPt.position.set(0, 5.4, 0); scene.add(cloudPt);
+
+    const matFloor = new THREE.MeshStandardMaterial({ color: PAL.ivory, roughness: 0.38, metalness: 0.08 });
+    const matBurgundy = new THREE.MeshStandardMaterial({ color: PAL.burgundy, roughness: 0.65 });
+    const matRack = new THREE.MeshStandardMaterial({ color: PAL.burgundyDeep, roughness: 0.42, metalness: 0.65 });
+    const matGold = new THREE.MeshStandardMaterial({ color: PAL.gold, roughness: 0.22, metalness: 0.9, emissive: PAL.goldDark, emissiveIntensity: 0.25 });
+    const matCloud = new THREE.MeshPhysicalMaterial({ color: PAL.gold, roughness: 0.16, metalness: 0.88, clearcoat: 0.6, emissive: PAL.goldDark, emissiveIntensity: 0.4 });
+
+    // Hall & Dais
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 28), matFloor); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 5.1, 0.26, 48), matBurgundy); dais.position.y = 0.13; scene.add(dais);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(4.85, 0.06, 12, 64), matGold); ring.rotation.x = Math.PI / 2; ring.position.y = 0.27; scene.add(ring);
+    const wallBack = new THREE.Mesh(new THREE.BoxGeometry(36, 9.5, 0.35), matBurgundy); wallBack.position.set(0, 4.75, -13.5); scene.add(wallBack);
+
+    // Central Golden Cloud
+    const cloudGroup = new THREE.Group(); cloudGroup.position.set(0, 5.5, 0);
+    [[0,0,0,1.25],[-1.15,-0.15,0.1,0.95],[1.18,-0.12,0.08,0.96],[-0.5,0.58,-0.1,0.85],[0.55,0.55,0.12,0.86],[0,-0.22,0.68,0.82]].forEach(([x,y,z,r]) => {
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 2), matCloud); m.position.set(x,y,z); cloudGroup.add(m);
+    });
+    const orb1 = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.032, 12, 64), matGold); orb1.rotation.set(Math.PI / 2.4, 0.25, 0); cloudGroup.add(orb1);
+    scene.add(cloudGroup);
+
+    // 6 Server Racks with Live CanvasTexture CPU/RAM Headers + 36 InstancedMesh Blades
+    const rackHeaderMats = [];
+    const bladeInstanced = new THREE.InstancedMesh(new THREE.BoxGeometry(0.82, 0.22, 0.06), new THREE.MeshStandardMaterial({ color: PAL.ivoryBright, roughness: 0.28, metalness: 0.55 }), 36);
+    const dummy = new THREE.Object3D();
+    let bIdx = 0;
+
+    function drawRackHeader(node) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = node.state === 'SCALED_ZERO' ? '#2E0918' : '#4B0F26';
+      ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = node.cpu >= 80 ? '#FFFDF9' : '#C5A15A';
+      ctx.lineWidth = 6; ctx.strokeRect(4, 4, 248, 120);
+      ctx.fillStyle = '#C5A15A'; ctx.font = 'bold 24px Consolas'; ctx.fillText(node.id.toUpperCase(), 18, 36);
+      ctx.fillStyle = '#FFFDF9'; ctx.font = '19px Consolas';
+      ctx.fillText(`CPU: ${Math.round(node.cpu)}%  RAM: ${Math.round(node.ram)}%`, 18, 72);
+      ctx.fillStyle = '#E6D1A1'; ctx.font = '16px Consolas';
+      ctx.fillText(node.state === 'SCALED_ZERO' ? 'KEDA: 0 PODS (SLEEP)' : (node.cpu >= 80 ? 'ALERT: HIGH LOAD' : 'KEDA: RUNNING (1)'), 18, 104);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    NODES.forEach((node, r) => {
+      const ang = -0.9 + r * 0.36;
+      const rx = Math.sin(ang) * 10.6, rz = -Math.cos(ang) * 9.6;
+      const rack = new THREE.Group(); rack.position.set(rx, 0, rz); rack.lookAt(0, 0, 0);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.05, 2.5, 1.0), matRack); cab.position.y = 1.25; rack.add(cab);
+      const hMat = new THREE.MeshBasicMaterial({ map: drawRackHeader(node) });
+      const header = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.58), hMat);
+      header.position.set(0, 2.95, 0.25); rack.add(header);
+      rackHeaderMats.push(hMat);
+      scene.add(rack);
+      rack.updateMatrixWorld(true);
+      for (let b = 0; b < 6; b++) {
+        dummy.position.set(0, 0.45 + b * 0.33, 0.52); dummy.updateMatrix();
+        bladeInstanced.setMatrixAt(bIdx, new THREE.Matrix4().multiplyMatrices(rack.matrixWorld, dummy.matrix));
+        bIdx++;
+      }
+      // Conduit from Cloud -> Rack
+      const rackCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 5.2, 0), new THREE.Vector3(rx * 0.5, 4.4, rz * 0.5), new THREE.Vector3(rx, 2.5, rz)]);
+      const rcMat = makeConduitShader();
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(rackCurve, 28, 0.04, 8, false), rcMat));
+      node.rackConduit = rcMat;
+    });
+    scene.add(bladeInstanced);
+
+    // 6 Workstations + GLSL Conduits
+    const deskCoords = [[-7.0, 4.2], [-2.8, 6.2], [2.8, 6.2], [7.0, 4.2], [-9.8, -1.2], [9.8, -1.2]];
+    const domeWire = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2, 2), new THREE.MeshBasicMaterial({ color: PAL.gold, wireframe: true, transparent: true, opacity: 0.45 }));
+    domeWire.position.set(9.8, 1.7, -1.2); scene.add(domeWire);
+
+    NODES.forEach((node, i) => {
+      const [dx, dz] = deskCoords[i];
+      const g = new THREE.Group(); g.position.set(dx, 0, dz); g.lookAt(0, 0, 0);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.09, 0.9), matFloor); top.position.y = 0.82; g.add(top);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.78, 0.65), matBurgundy); base.position.y = 0.39; g.add(base);
+      const scrMat = new THREE.MeshStandardMaterial({ color: PAL.ivoryBright, emissive: PAL.gold, emissiveIntensity: 0.6 });
+      const scr = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.62, 0.06), scrMat); scr.position.set(0, 1.32, -0.15); g.add(scr);
+      node.scrMat = scrMat;
+      scene.add(g);
+
+      const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 4.6, 0), new THREE.Vector3(dx * 0.45, 3.6, dz * 0.45), new THREE.Vector3(dx, 1.32, dz)]);
+      const cMat = makeConduitShader();
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.045, 8, false), cMat));
+      node.deskConduit = cMat;
+    });
+
+    // 1 Hz Live Telemetry Tick
+    function tickTelemetry() {
+      let activeN = 0, cpuSum = 0, ramMB = 0;
+      NODES.forEach((n, idx) => {
+        if (n.state === 'RUNNING') {
+          activeN++;
+          const baseCpu = peakMode ? 84 + Math.random() * 14 : 22 + Math.random() * 32;
+          const baseRam = peakMode ? 80 + Math.random() * 15 : 35 + Math.random() * 28;
+          n.cpu = baseCpu; n.ram = baseRam; n.targetAct = 1.0;
+          cpuSum += n.cpu; ramMB += Math.round((n.ram / 100) * n.ramMax);
+        } else {
+          n.cpu = 0; n.ram = 0; n.targetAct = 0.0;
+        }
+        rackHeaderMats[idx].map = drawRackHeader(n);
+        rackHeaderMats[idx].needsUpdate = true;
+      });
+      const avgCpu = activeN ? Math.round(cpuSum / activeN) : 0;
+      const savePct = Math.round(((NODES.length - activeN) / NODES.length) * 100);
+      document.getElementById('mAct').textContent = `${activeN} / ${NODES.length}`;
+      document.getElementById('mCpu').textContent = `${avgCpu}%`;
+      document.getElementById('mRam').textContent = `${ramMB} MB`;
+      document.getElementById('mSave').textContent = `${savePct}%`;
+      render2D();
+    }
+
+    function render2D() {
+      document.getElementById('grid2d').innerHTML = NODES.map((n, i) => `
+        <div class="card-2d ${n.state === 'SCALED_ZERO' ? 'idle' : ''}" onclick="toggleNode(${i})">
+          <h4 style="margin:0 0 6px;">${n.name}</h4>
+          <div style="font-size:12px;">الحالة: <strong>${n.state === 'RUNNING' ? (n.cpu >= 80 ? 'ذروة عالية' : 'نشط') : 'Scale-to-Zero'}</strong></div>
+          <div style="font-size:12px;margin-top:4px;">CPU: ${Math.round(n.cpu)}% | RAM: ${Math.round(n.ram)}%</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(n.cpu)}%"></div></div>
+        </div>
+      `).join('');
+    }
+
+    window.toggleNode = function (i) {
+      NODES[i].state = NODES[i].state === 'RUNNING' ? 'SCALED_ZERO' : 'RUNNING';
+      logEvent(`${NODES[i].id}: ${NODES[i].state === 'RUNNING' ? 'إطلاق حاوية (0 → 1)' : 'تصفير KEDA (1 → 0)'}`);
+      tickTelemetry();
+    };
+
+    window.triggerStaggeredLaunch = function () {
+      peakMode = false;
+      logEvent('بدء الإطلاق التدريجي للحاويات (0 → N)...');
+      NODES.forEach((n, i) => setTimeout(() => { n.state = 'RUNNING'; logEvent(`إطلاق ${n.id} خلال 1.4s من المستودع المحلي`); tickTelemetry(); }, i * 260));
+    };
+
+    window.triggerExamPeak = function () {
+      peakMode = true;
+      NODES.forEach(n => n.state = 'RUNNING');
+      logEvent('تنبيه ذروة اختبار: CPU/RAM ≥ 85% — تفعيل النبض التحذيري!', true);
+      tickTelemetry();
+    };
+
+    window.triggerScaleToZero = function () {
+      peakMode = false;
+      logEvent('تفعيل KEDA Scale-to-Zero: إيقاف الحاويات الخاملة تدريجياً...');
+      NODES.forEach((n, i) => setTimeout(() => { n.state = 'SCALED_ZERO'; logEvent(`KEDA: تصفير ${n.id} (Replicas: 0)`); tickTelemetry(); }, i * 240));
+    };
+
+    window.fly = function (preset) {
+      fStartPos.copy(camera.position); fStartLook.copy(controls ? controls.target : new THREE.Vector3());
+      if (preset === 'overview') { fEndPos.set(0, 7.2, 16.8); fEndLook.set(0, 2.4, -1); }
+      else if (preset === 'cloud') { fEndPos.set(0, 6.0, 6.2); fEndLook.set(0, 5.5, 0); }
+      else if (preset === 'racks') { fEndPos.set(0, 3.2, -3.0); fEndLook.set(0, 1.8, -10.0); }
+      else if (preset === 'dome') { fEndPos.set(5.2, 3.0, 3.6); fEndLook.set(9.8, 1.6, -1.2); }
+      flyT = 0; flying = true;
+    };
+
+    window.setTier = function (t) {
+      tier = t;
+      ['tUltra','tLite','t2D'].forEach(id => document.getElementById(id).classList.remove('active'));
+      document.getElementById(t === 'ULTRA' ? 'tUltra' : t === 'LITE' ? 'tLite' : 't2D').classList.add('active');
+      document.getElementById('view-2d').style.display = t === '2D' ? 'block' : 'none';
+      if (renderer) { renderer.setPixelRatio(t === 'ULTRA' ? Math.min(window.devicePixelRatio, 2) : 1); renderer.shadowMap.enabled = t === 'ULTRA'; }
+      logEvent(`تبديل وضع الأداء إلى: ${t}`);
+    };
+
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase(); keys[k] = true;
+      if (k === '0') window.fly('overview'); else if (k === 'c') window.fly('cloud'); else if (k === 'r') window.fly('racks'); else if (k === 'd') window.fly('dome');
+    });
+    window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener('resize', () => { if (!renderer) return; camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+    logEvent('اتصال محرك التوأم الرقمي الحي (1 Hz) جاهز');
+    tickTelemetry();
+    setInterval(tickTelemetry, 1000);
+
+    // FPS Counter + Animation Loop
+    const clock = new THREE.Clock();
+    let frames = 0, fpsAcc = 0;
+    const colGold = new THREE.Color(PAL.gold), colSleep = new THREE.Color(PAL.burgundyDeep), colPeak = new THREE.Color(PAL.ivoryBright), tmpCol = new THREE.Color();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05), t = clock.getElapsedTime();
+      frames++; fpsAcc += dt;
+      if (fpsAcc >= 1.0) {
+        const fps = Math.round(frames / fpsAcc);
+        document.getElementById('mFps').textContent = `${fps} FPS | ${tier}`;
+        frames = 0; fpsAcc = 0;
+      }
+      if (!renderer || tier === '2D') return;
+
+      cloudGroup.rotation.y += dt * 0.2;
+      cloudGroup.position.y = 5.5 + Math.sin(t * 1.1) * 0.14;
+      orb1.rotation.z += dt * 0.35; domeWire.rotation.y += dt * 0.14;
+
+      const lerpAlpha = 1 - Math.exp(-dt * 3.8);
+      NODES.forEach((n, idx) => {
+        n.act += (n.targetAct - n.act) * lerpAlpha;
+        const alertVal = n.cpu >= 80 ? 1.0 : 0.0;
+        const flowSpeed = n.state === 'RUNNING' ? (alertVal ? 3.2 : 1.7) : 0.15;
+        [n.deskConduit, n.rackConduit].forEach(sh => {
+          sh.uniforms.uTime.value = t;
+          sh.uniforms.uActivity.value = n.act;
+          sh.uniforms.uFlow.value = flowSpeed;
+          sh.uniforms.uAlert.value = alertVal;
+        });
+        n.scrMat.emissiveIntensity = 0.1 + n.act * 0.7;
+        // Animate 6 blades for this rack
+        const pulse = alertVal ? (0.5 + 0.5 * Math.sin(t * 12.0)) : 0;
+        for (let b = 0; b < 6; b++) {
+          tmpCol.copy(colSleep).lerp(colGold, n.act);
+          if (alertVal) tmpCol.lerp(colPeak, pulse * 0.85);
+          bladeInstanced.setColorAt(idx * 6 + b, tmpCol);
+        }
+      });
+      bladeInstanced.instanceColor.needsUpdate = true;
+
+      if (flying) {
+        flyT = Math.min(1, flyT + dt / 0.72);
+        const e = flyT < 0.5 ? 4 * flyT ** 3 : 1 - Math.pow(-2 * flyT + 2, 3) / 2;
+        camera.position.lerpVectors(fStartPos, fEndPos, e);
+        const lk = new THREE.Vector3().lerpVectors(fStartLook, fEndLook, e);
+        camera.lookAt(lk);
+        if (flyT >= 1) { flying = false; if (controls) controls.target.copy(fEndLook); }
+      } else {
+        const sp = 6.5 * dt;
+        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+        const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+        if (keys['w'] || keys['arrowup']) { camera.position.addScaledVector(fwd, sp); if (controls) controls.target.addScaledVector(fwd, sp); }
+        if (keys['s'] || keys['arrowdown']) { camera.position.addScaledVector(fwd, -sp); if (controls) controls.target.addScaledVector(fwd, -sp); }
+        if (keys['d'] || keys['arrowright']) { camera.position.addScaledVector(right, sp); if (controls) controls.target.addScaledVector(right, sp); }
+        if (keys['a'] || keys['arrowleft']) { camera.position.addScaledVector(right, -sp); if (controls) controls.target.addScaledVector(right, -sp); }
+        if (controls) controls.update();
+      }
+      renderer.render(scene, camera);
+    }
+    
+    window.__VLAAS_3D__ = { camera, controls, scene, renderer, THREE, defaultWalk: false };
+    animate();
+  </script>
+
+<style id="vlaas-dropdown-hud-css">
+  #vlaas-hud-bar {
+    position: fixed; top: 10px; right: 10px; left: 10px; z-index: 950;
+    display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; direction: rtl;
+  }
+  .vlaas-dd-btn {
+    pointer-events: auto; appearance: none;
+    background: rgba(46, 9, 24, 0.90); color: #F5F0E6;
+    border: 1.5px solid #C5A15A; border-radius: 99px;
+    padding: 5px 10px; font-size: 11.5px; font-weight: 700;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(46, 9, 24, 0.35);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: inline-flex; align-items: center; gap: 4px;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .vlaas-dd-btn:hover { background: #6D1838; }
+  .vlaas-dd-btn.open, .vlaas-dd-btn.active-mode { background: #C5A15A; color: #2E0918; border-color: #E6D1A1; }
+  .vlaas-dd-panel {
+    display: none !important; position: fixed !important;
+    top: 50px !important; right: 10px !important; left: auto !important; bottom: auto !important; transform: none !important;
+    width: min(360px, calc(100vw - 20px)) !important; max-width: calc(100vw - 20px) !important;
+    max-height: 60dvh !important; overflow-y: auto !important; z-index: 940 !important;
+    box-shadow: 0 12px 30px rgba(46, 9, 24, 0.48) !important;
+    border: 1.5px solid #C5A15A !important; border-radius: 12px !important;
+    touch-action: manipulation; overscroll-behavior: contain;
+  }
+  .vlaas-dd-panel.vlaas-open { display: block !important; }
+  .vlaas-dd-panel.cam-strip.vlaas-open {
+    display: flex !important; flex-direction: column !important; gap: 6px !important;
+    width: min(220px, calc(100vw - 20px)) !important;
+  }
+  #vlaas-joy-wrap {
+    position: fixed; bottom: 18px; right: 18px; width: 100px; height: 100px; border-radius: 50%;
+    background: rgba(46, 9, 24, 0.48); border: 2px solid rgba(197, 161, 90, 0.78);
+    box-shadow: 0 6px 20px rgba(46, 9, 24, 0.45); backdrop-filter: blur(6px);
+    z-index: 930; touch-action: none; user-select: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #vlaas-joy-knob {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #E6D1A1, #C5A15A 65%, #8B6F36);
+    border: 2px solid #FFFDF9; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    transform: translate(0px, 0px); pointer-events: none;
+  }
+  #vlaas-joy-hint {
+    position: absolute; bottom: -18px; width: 120px; text-align: center;
+    font-size: 10.5px; font-weight: 700; color: #E6D1A1; text-shadow: 0 1px 4px #2E0918;
+    pointer-events: none; font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  }
+  #vlaas-zoom-pad {
+    position: fixed; bottom: 20px; left: 14px; z-index: 930;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .vlaas-z-btn {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1.5px solid #C5A15A; background: rgba(46, 9, 24, 0.80); color: #F5F0E6;
+    font-size: 18px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46, 9, 24, 0.42); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+  }
+  .vlaas-z-btn:active { background: #C5A15A; color: #2E0918; }
+  .vlaas-act-bar {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 935; display: none; gap: 5px; flex-wrap: nowrap; max-width: calc(100vw - 16px); overflow-x: auto;
+    background: rgba(46, 9, 24, 0.92); border: 1.5px solid #C5A15A;
+    border-radius: 99px; padding: 6px 10px; backdrop-filter: blur(8px);
+    box-shadow: 0 8px 22px rgba(46, 9, 24, 0.5); direction: rtl; touch-action: manipulation;
+  }
+  .vlaas-act-bar.show { display: flex; }
+  .vlaas-mini-act {
+    appearance: none; background: #6D1838; color: #FFFDF9;
+    border: 1px solid #C5A15A; border-radius: 99px;
+    padding: 5px 10px; font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; font-family: "Segoe UI", Tahoma, sans-serif;
+  }
+  .vlaas-mini-act:active { background: #C5A15A; color: #2E0918; }
+</style>
+<script id="vlaas-v4-systems-js">
+/* VLAAS_INJECT_START */
+(function() {
+  // ===== AGENT 4: Smooth 2D AABB Collision with Wall-Sliding =====
+  const HALL_BOUNDS = { minX: -16.2, maxX: 16.2, minZ: -12.2, maxZ: 12.2 };
+  const DESK_LIST = [[-7.2, 4.2], [-2.8, 6.4], [2.8, 6.4], [7.2, 4.2], [-10.2, -1.2], [10.4, -0.8]];
+  const DESK_AABBS = DESK_LIST.map(([x, z]) => ({ minX: x - 1.15, maxX: x + 1.15, minZ: z - 0.62, maxZ: z + 0.62 }));
+  const RACK_COORDS = Array.from({ length: 8 }, (_, r) => {
+    const a = -1.05 + r * 0.30; return { x: Math.sin(a) * 11.2, z: -Math.cos(a) * 10.2 };
+  });
+  const RACK_AABBS = RACK_COORDS.map(({ x, z }) => ({ minX: x - 0.72, maxX: x + 0.72, minZ: z - 0.72, maxZ: z + 0.72 }));
+
+  function pushAABB(pos, b, r) {
+    const cx = Math.max(b.minX, Math.min(pos.x, b.maxX));
+    const cz = Math.max(b.minZ, Math.min(pos.z, b.maxZ));
+    const dx = pos.x - cx, dz = pos.z - cz;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) return;
+    if (d2 > 1e-6) { const d = Math.sqrt(d2), p = r - d; pos.x += (dx / d) * p; pos.z += (dz / d) * p; }
+    else pos.z += r;
+  }
+
+  function resolveWalkCollision(prevX, prevZ, nextX, nextZ, radius = 0.52) {
+    const pos = { x: nextX, z: nextZ };
+    for (let it = 0; it < 2; it++) {
+      for (let i = 0; i < DESK_AABBS.length; i++) pushAABB(pos, DESK_AABBS[i], radius);
+      for (let i = 0; i < RACK_AABBS.length; i++) pushAABB(pos, RACK_AABBS[i], radius);
+      const pd = Math.hypot(pos.x, pos.z);
+      if (pd < 2.1 + radius && pd > 1e-4) { pos.x = (pos.x / pd) * (2.1 + radius); pos.z = (pos.z / pd) * (2.1 + radius); }
+      pos.x = Math.max(HALL_BOUNDS.minX + radius, Math.min(HALL_BOUNDS.maxX - radius, pos.x));
+      pos.z = Math.max(HALL_BOUNDS.minZ + radius, Math.min(HALL_BOUNDS.maxZ - radius, pos.z));
+    }
+    return pos;
+  }
+  window.resolveWalkCollision = resolveWalkCollision;
+
+  // ===== AGENT 4: Web Audio Spatial Foley Engine (Muted by default) =====
+  window.VLaaSAudio = (function() {
+    let ctx = null, master = null, hum = null, noiseBuf = null, enabled = false, lastStep = 0, prevBob = 0;
+    function ensure() {
+      if (ctx) return ctx;
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      hum = ctx.createGain(); hum.gain.value = 0.02; hum.connect(master);
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 58;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 140;
+      o.connect(lp).connect(hum); o.start();
+      return ctx;
+    }
+    function burst(freq, dur, vol) {
+      if (!ctx || !enabled) return;
+      const t = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
+      const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + dur + 0.02);
+    }
+    return {
+      isEnabled: () => enabled,
+      toggle(btn) {
+        enabled = !enabled; ensure();
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx && master) master.gain.setTargetAtTime(enabled ? 0.75 : 0, ctx.currentTime, 0.08);
+        if (btn) { btn.textContent = enabled ? 'الصوت: يعمل' : 'الصوت'; btn.classList.toggle('active-mode', enabled); }
+      },
+      updateHum(z) { if (ctx && enabled && hum) hum.gain.setTargetAtTime(0.02 + Math.max(0, Math.min(1, (-4 - z) / 6.5)) * 0.14, ctx.currentTime, 0.12); },
+      step(bob, moving) {
+        if (moving && enabled && ((prevBob < 0 && bob >= 0) || (prevBob > 0 && bob <= 0)) && performance.now() - lastStep > 260) {
+          lastStep = performance.now(); burst(620, 0.06, 0.05);
+        }
+        prevBob = bob;
+      },
+      playKeyClick: () => burst(2400, 0.025, 0.10),
+      playMouseClick: () => burst(3300, 0.018, 0.09),
+      playRackDoor: (open) => burst(open ? 900 : 520, 0.22, 0.10),
+      playServerSlide: (out) => burst(out ? 820 : 460, 0.35, 0.08),
+      playPowerChime: () => {
+        if (!ctx || !enabled) return;
+        const t = ctx.currentTime;
+        [523, 659, 1046].forEach((fr, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = fr; g.gain.setValueAtTime(0.001, t + i * 0.07);
+          g.gain.linearRampToValueAtTime(0.07, t + i * 0.07 + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.45);
+          o.connect(g).connect(master); o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.5);
+        });
+      }
+    };
+  })();
+
+  // ===== AGENT 5: Haptics Helper =====
+  function haptic(ms = 10) { try { navigator.vibrate?.(ms); } catch {} }
+
+  // ===== Collapsible HUD Dropdowns =====
+  const defs = [
+    { sel: ".hud-top", label: "التحكم ▾" },
+    { sel: ".cam-strip", label: "الكاميرا ▾" },
+    { sel: ".ctf-panel", label: "علم CTF ▾" },
+    { sel: ".telemetry-feed", label: "التدفق الحي ▾" },
+    { sel: ".audit-panel", label: "سجل الشبكة ▾" },
+    { sel: ".hud-bottom", label: "الحالة ▾" }
+  ];
+  const items = [];
+  defs.forEach(d => { const el = document.querySelector(d.sel); if (el) { el.classList.add("vlaas-dd-panel"); items.push({ el, label: d.label }); } });
+  const bar = document.createElement("div"); bar.id = "vlaas-hud-bar";
+  function closeAll() { items.forEach(it => { it.el.classList.remove("vlaas-open"); if (it.btn) it.btn.classList.remove("open"); }); }
+  items.forEach(it => {
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "vlaas-dd-btn"; btn.textContent = it.label;
+    btn.addEventListener("click", e => { e.stopPropagation(); const was = it.el.classList.contains("vlaas-open"); closeAll(); if (!was) { it.el.classList.add("vlaas-open"); btn.classList.add("open"); } });
+    it.btn = btn; bar.appendChild(btn);
+  });
+  // Audio + FPS Pill
+  const audioBtn = document.createElement("button"); audioBtn.type = "button"; audioBtn.className = "vlaas-dd-btn"; audioBtn.textContent = "الصوت";
+  audioBtn.addEventListener("click", e => { e.stopPropagation(); window.VLaaSAudio.toggle(audioBtn); });
+  bar.appendChild(audioBtn);
+  const fpsPill = document.createElement("span"); fpsPill.id = "vlaas-fps-pill"; fpsPill.className = "vlaas-dd-btn"; fpsPill.style.pointerEvents = "none"; fpsPill.textContent = "60 FPS";
+  bar.appendChild(fpsPill);
+  document.body.appendChild(bar);
+  const canvasWrap = document.getElementById("canvas-wrap");
+  if (canvasWrap) canvasWrap.addEventListener("pointerdown", () => closeAll());
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+
+  function initWalkAndTour() {
+    const ctx = window.__VLAAS_3D__; if (!ctx || !ctx.camera || !ctx.controls || !ctx.THREE) return;
+    const { camera, controls, renderer, THREE } = ctx;
+
+    // Bind subtle mobile haptics on 3D hardware actions
+    ['pressStationKey', 'moveStationMouse', 'toggleRackDoor', 'cycleServerBlade'].forEach(fnName => {
+      const orig = window[fnName];
+      if (typeof orig === 'function' && !orig.__haptic) {
+        const w = function(...a) { haptic(10); return orig.apply(this, a); };
+        w.__haptic = true; window[fnName] = w;
+      }
+    });
+
+    // Adaptive Performance Governor (2s rolling FPS window)
+    let gFrames = 0, gStart = performance.now(), gBad = 0;
+    const isMob = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+    function tickGovernor(now) {
+      gFrames++; const el = now - gStart;
+      if (el >= 2000) {
+        const fps = Math.round((gFrames * 1000) / el);
+        fpsPill.textContent = `${fps} FPS`;
+        gFrames = 0; gStart = now;
+        if (isMob && renderer) {
+          if (fps < 26) { gBad++; if (gBad >= 2) { renderer.setPixelRatio(1.0); if (renderer.shadowMap) renderer.shadowMap.enabled = false; gBad = 0; } }
+          else gBad = 0;
+        }
+      }
+    }
+
+    camera.near = 0.03; camera.updateProjectionMatrix();
+    controls.enableDamping = true; controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI * 0.88; controls.minPolarAngle = 0.10;
+    controls.zoomSpeed = 1.4; controls.rotateSpeed = 0.72;
+
+    let walkMode = !!ctx.defaultWalk, focusMode = "none", seatedIdx = 2, tourActive = false;
+    const eyeHeight = 1.56;
+    let walkPhase = 0, joyX = 0, joyY = 0;
+    const vel = new THREE.Vector3(), walkKeys = {}, forward = new THREE.Vector3(), right = new THREE.Vector3(), upAxis = new THREE.Vector3(0, 1, 0);
+
+    const modeBtn = document.createElement("button"); modeBtn.type = "button"; modeBtn.className = "vlaas-dd-btn"; bar.appendChild(modeBtn);
+    const tourBtn = document.createElement("button"); tourBtn.type = "button"; tourBtn.className = "vlaas-dd-btn"; tourBtn.textContent = "جولة ذكية"; tourBtn.setAttribute("data-tour-control", "1"); bar.appendChild(tourBtn);
+
+    let sitBtn = null, rackBtn = null, deskBar = null, rackBar = null;
+    if (typeof window.sitAtStation === "function") {
+      sitBtn = document.createElement("button"); sitBtn.type = "button"; sitBtn.className = "vlaas-dd-btn"; sitBtn.textContent = "اجلس على الجهاز"; bar.appendChild(sitBtn);
+      deskBar = document.createElement("div"); deskBar.className = "vlaas-act-bar";
+      deskBar.innerHTML =
+        '<button type="button" class="vlaas-mini-act" id="daType">كيبورد</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daMouse">ماوس</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daApp">التطبيق التالي</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daKb">إضاءة الكيبورد</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daLamp">مصباح</button>' +
+        '<button type="button" class="vlaas-mini-act" id="daPwr">تشغيل</button>';
+      document.body.appendChild(deskBar);
+      deskBar.querySelector("#daType").onclick = e => { e.stopPropagation(); window.pressStationKey(seatedIdx); };
+      deskBar.querySelector("#daMouse").onclick = e => { e.stopPropagation(); window.moveStationMouse(seatedIdx, null, null, true); };
+      deskBar.querySelector("#daApp").onclick = e => { e.stopPropagation(); window.switchMonitorApp(seatedIdx, (window.__appCur = ((window.__appCur || 0) + 1) % 4)); };
+      deskBar.querySelector("#daKb").onclick = e => { e.stopPropagation(); if (window.cycleKeyboardMode) window.cycleKeyboardMode(seatedIdx); };
+      deskBar.querySelector("#daLamp").onclick = e => { e.stopPropagation(); window.toggleStationLamp(seatedIdx); };
+      deskBar.querySelector("#daPwr").onclick = e => { e.stopPropagation(); window.toggleStationPower(seatedIdx); };
+    }
+    if (typeof window.inspectServerRack === "function") {
+      rackBtn = document.createElement("button"); rackBtn.type = "button"; rackBtn.className = "vlaas-dd-btn"; rackBtn.textContent = "خزائن الخوادم"; bar.appendChild(rackBtn);
+      rackBar = document.createElement("div"); rackBar.className = "vlaas-act-bar";
+      rackBar.innerHTML =
+        '<button type="button" class="vlaas-mini-act" id="raDoor">فتح/إغلاق الباب</button>' +
+        '<button type="button" class="vlaas-mini-act" id="raBlade">سحب/نزع/إدخال</button>' +
+        '<button type="button" class="vlaas-mini-act" id="raNext">الدرج التالي</button>' +
+        '<button type="button" class="vlaas-mini-act" id="raExit">عودة</button>';
+      document.body.appendChild(rackBar);
+      rackBar.querySelector("#raDoor").onclick = e => { e.stopPropagation(); window.rackActionDoor(); };
+      rackBar.querySelector("#raBlade").onclick = e => { e.stopPropagation(); window.rackActionBlade(); };
+      rackBar.querySelector("#raNext").onclick = e => { e.stopPropagation(); window.rackActionNextSlot(); };
+      rackBar.querySelector("#raExit").onclick = e => { e.stopPropagation(); applyMode(true, false); };
+    }
+
+    const joyWrap = document.createElement("div"); joyWrap.id = "vlaas-joy-wrap";
+    joyWrap.innerHTML = '<div id="vlaas-joy-knob"></div><div id="vlaas-joy-hint">اسحب للمشي</div>';
+    document.body.appendChild(joyWrap);
+    const joyKnob = joyWrap.querySelector("#vlaas-joy-knob");
+    const maxR = 34; let joyPid = null;
+
+    function setFocusUI(m) {
+      focusMode = m;
+      if (sitBtn) { sitBtn.textContent = m === "desk" ? "الوقوف" : "اجلس على الجهاز"; sitBtn.classList.toggle("active-mode", m === "desk"); }
+      if (rackBtn) { rackBtn.textContent = m === "rack" ? "مغادرة الخزانة" : "خزائن الخوادم"; rackBtn.classList.toggle("active-mode", m === "rack"); }
+      if (deskBar) deskBar.classList.toggle("show", m === "desk");
+      if (rackBar) rackBar.classList.toggle("show", m === "rack");
+      joyWrap.style.display = m === "none" ? "flex" : "none";
+    }
+
+    window.__VLAAS_SEAT_HOOK__ = (idx, eye, look) => {
+      stopGuidedTour(); seatedIdx = idx; walkMode = false;
+      modeBtn.classList.remove("active-mode"); modeBtn.textContent = "مشي واقعي";
+      controls.minDistance = 0.16; controls.maxDistance = 1.65;
+      camera.position.copy(eye); controls.target.copy(look); camera.fov = 46; camera.updateProjectionMatrix(); controls.update();
+      setFocusUI("desk");
+    };
+    window.__VLAAS_RACK_HOOK__ = (rIdx, eye, look) => {
+      stopGuidedTour(); walkMode = false;
+      modeBtn.classList.remove("active-mode"); modeBtn.textContent = "مشي واقعي";
+      controls.minDistance = 0.30; controls.maxDistance = 4.2;
+      camera.position.copy(eye); controls.target.copy(look); camera.fov = 48; camera.updateProjectionMatrix(); controls.update();
+      setFocusUI("rack");
+    };
+
+    if (sitBtn) sitBtn.onclick = e => { e.stopPropagation(); if (focusMode === "desk") applyMode(true, false); else window.sitAtStation(seatedIdx); };
+    if (rackBtn) rackBtn.onclick = e => { e.stopPropagation(); if (focusMode === "rack") applyMode(true, false); else window.inspectServerRack(3); };
+
+    function applyMode(isWalk, resetToEye) {
+      stopGuidedTour(); setFocusUI("none"); walkMode = isWalk;
+      if (walkMode) {
+        modeBtn.textContent = "مشي واقعي ✓"; modeBtn.classList.add("active-mode");
+        controls.minDistance = 0.18; controls.maxDistance = 0.55;
+        if (resetToEye) {
+          camera.position.set(1.65, eyeHeight, 7.55);
+          const dir = new THREE.Vector3(2.45, 1.18, 6.55).sub(camera.position).normalize();
+          controls.target.copy(camera.position).addScaledVector(dir, 0.36);
+        } else {
+          camera.getWorldDirection(forward); forward.y = 0; if (forward.lengthSq() < 0.001) forward.set(0, 0, -1); forward.normalize();
+          camera.position.y = eyeHeight; controls.target.copy(camera.position).addScaledVector(forward, 0.36);
+        }
+        camera.fov = 54; camera.updateProjectionMatrix();
+      } else {
+        modeBtn.textContent = "تقريب حر ✓"; modeBtn.classList.remove("active-mode");
+        controls.minDistance = 0.20; controls.maxDistance = 28;
+        camera.getWorldDirection(forward); controls.target.copy(camera.position).addScaledVector(forward, 2.5);
+        camera.fov = 48; camera.updateProjectionMatrix();
+      }
+      controls.update();
+    }
+    modeBtn.onclick = e => { e.stopPropagation(); applyMode(!walkMode, false); };
+
+    // ===== AGENT 4: Cinematic Guided Tour Autopilot (~22s Catmull-Rom Spline) =====
+    let tourRaf = 0, tourStart = 0;
+    const tourFired = {};
+    function stopGuidedTour() {
+      if (!tourActive) return;
+      tourActive = false; tourBtn.textContent = "جولة ذكية"; tourBtn.classList.remove("active-mode");
+      if (tourRaf) cancelAnimationFrame(tourRaf);
+    }
+    function startGuidedTour() {
+      if (tourActive) { stopGuidedTour(); return; }
+      setFocusUI("none"); tourActive = true; tourStart = performance.now();
+      Object.keys(tourFired).forEach(k => delete tourFired[k]);
+      tourBtn.textContent = "إيقاف الجولة"; tourBtn.classList.add("active-mode");
+      const rk = RACK_COORDS[3];
+      const pCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 2.2, 10.6), new THREE.Vector3(2.2, 1.5, 7.6),
+        new THREE.Vector3(4.5, 2.0, 2.2), new THREE.Vector3(rk.x + 0.8, 1.85, rk.z + 2.8),
+        new THREE.Vector3(3.2, 2.8, 3.0), new THREE.Vector3(0, 5.6, 11.4)
+      ]);
+      const lCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 1.8, 0), new THREE.Vector3(2.8, 1.2, 6.4),
+        new THREE.Vector3(rk.x, 1.5, rk.z), new THREE.Vector3(rk.x, 1.4, rk.z),
+        new THREE.Vector3(0, 2.5, 0), new THREE.Vector3(0, 1.6, -2.5)
+      ]);
+      function step(now) {
+        if (!tourActive) return;
+        const u = Math.min(1, (now - tourStart) / 22000);
+        const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        pCurve.getPoint(e, camera.position); const lk = lCurve.getPoint(e);
+        controls.target.copy(lk); camera.lookAt(lk);
+        if (u > 0.22 && !tourFired.t && window.pressStationKey) { tourFired.t = 1; window.pressStationKey(2); }
+        if (u > 0.48 && !tourFired.r && window.toggleRackDoor) { tourFired.r = 1; window.toggleRackDoor(3); }
+        if (u > 0.56 && !tourFired.b && window.rackActionBlade) { tourFired.b = 1; window.rackActionBlade(); }
+        if (u >= 1) { stopGuidedTour(); return; }
+        tourRaf = requestAnimationFrame(step);
+      }
+      tourRaf = requestAnimationFrame(step);
+    }
+    window.startGuidedTour = startGuidedTour;
+    window.stopGuidedTour = stopGuidedTour;
+    tourBtn.onclick = e => { e.stopPropagation(); startGuidedTour(); };
+    window.addEventListener("pointerdown", e => { if (tourActive && !e.target.closest?.("[data-tour-control]")) stopGuidedTour(); }, true);
+
+    window.addEventListener("keydown", e => {
+      if (tourActive) stopGuidedTour();
+      if (focusMode === "desk" && window.pressStationKey) {
+        if (e.key === "Escape") { applyMode(true, false); return; }
+        if (e.key.length === 1 || e.key === "Enter" || e.key === "Backspace") { e.preventDefault(); window.pressStationKey(seatedIdx, null, e.key); return; }
+      }
+      if (focusMode === "rack" && e.key === "Escape") { applyMode(true, false); return; }
+      walkKeys[e.key.toLowerCase()] = true;
+    });
+    window.addEventListener("keyup", e => { walkKeys[e.key.toLowerCase()] = false; });
+
+    function updateJoy(cx, cy) {
+      const r = joyWrap.getBoundingClientRect();
+      let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy); if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`; joyX = dx / maxR; joyY = -dy / maxR;
+    }
+    joyWrap.onpointerdown = e => { e.stopPropagation(); joyPid = e.pointerId; joyWrap.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); };
+    joyWrap.onpointermove = e => { if (e.pointerId !== joyPid) return; e.stopPropagation(); updateJoy(e.clientX, e.clientY); };
+    const relJoy = e => { if (e.pointerId !== joyPid) return; joyPid = null; joyX = 0; joyY = 0; joyKnob.style.transform = "translate(0px,0px)"; };
+    joyWrap.onpointerup = relJoy; joyWrap.onpointercancel = relJoy;
+
+    const zoomPad = document.createElement("div"); zoomPad.id = "vlaas-zoom-pad";
+    zoomPad.innerHTML = '<button type="button" class="vlaas-z-btn" id="vzIn">+</button><button type="button" class="vlaas-z-btn" id="vzOut">−</button>';
+    document.body.appendChild(zoomPad);
+    const stepZoom = dir => {
+      camera.getWorldDirection(forward);
+      if (walkMode) {
+        const next = camera.position.clone().addScaledVector(forward, dir * 0.9);
+        const safe = resolveWalkCollision(camera.position.x, camera.position.z, next.x, next.z, 0.45);
+        camera.position.x = safe.x; camera.position.z = safe.z;
+        controls.target.copy(camera.position).addScaledVector(forward, 0.36);
+        camera.fov = dir > 0 ? Math.max(22, camera.fov - 4) : Math.min(62, camera.fov + 4); camera.updateProjectionMatrix();
+      } else {
+        const off = camera.position.clone().sub(controls.target);
+        off.setLength(Math.max(0.18, Math.min(26, off.length() * (dir > 0 ? 0.65 : 1.45))));
+        camera.position.copy(controls.target).add(off);
+      }
+      controls.update();
+    };
+    zoomPad.querySelector("#vzIn").onclick = e => { e.stopPropagation(); stepZoom(1); };
+    zoomPad.querySelector("#vzOut").onclick = e => { e.stopPropagation(); stepZoom(-1); };
+
+    applyMode(walkMode, ctx.defaultWalk);
+
+    let lastTs = performance.now();
+    function loop(now) {
+      requestAnimationFrame(loop);
+      tickGovernor(now);
+      const dt = Math.min((now - lastTs) / 1000, 0.05); lastTs = now;
+      window.VLaaSAudio.updateHum(camera.position.z);
+      if (focusMode !== "none" || tourActive) return;
+
+      let mf = joyY, mr = joyX;
+      if (walkKeys["w"] || walkKeys["arrowup"]) mf += 1;
+      if (walkKeys["s"] || walkKeys["arrowdown"]) mf -= 1;
+      if (walkKeys["d"] || walkKeys["arrowright"]) mr += 1;
+      if (walkKeys["a"] || walkKeys["arrowleft"]) mr -= 1;
+      const mag = Math.hypot(mf, mr); if (mag > 1) { mf /= mag; mr /= mag; }
+
+      camera.getWorldDirection(forward); forward.y = 0; if (forward.lengthSq() > 0.0001) forward.normalize();
+      right.crossVectors(forward, upAxis).normalize();
+      const maxSp = walkMode ? 4.2 : 6.0;
+      vel.lerp(new THREE.Vector3().addScaledVector(forward, mf * maxSp).addScaledVector(right, mr * maxSp), 1 - Math.exp(-9 * dt));
+      const sp = vel.length();
+      if (sp > 0.02) {
+        const safe = resolveWalkCollision(camera.position.x, camera.position.z, camera.position.x + vel.x * dt, camera.position.z + vel.z * dt, 0.52);
+        const dx = safe.x - camera.position.x, dz = safe.z - camera.position.z;
+        camera.position.x = safe.x; camera.position.z = safe.z;
+        controls.target.x += dx; controls.target.z += dz;
+        if (walkMode) {
+          walkPhase += dt * (4.5 + sp * 1.45);
+          const bob = Math.sin(walkPhase) * 0.040 * Math.min(1, sp / 2.2);
+          const dy = (eyeHeight + bob) - camera.position.y;
+          camera.position.y += dy; controls.target.y += dy;
+          window.VLaaSAudio.step(bob, true);
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+
+    // WebGL Hygiene on teardown
+    window.addEventListener('beforeunload', () => { try { renderer?.dispose?.(); } catch {} }, { once: true });
+  }
+
+  let tries = 0;
+  const poll = setInterval(() => {
+    tries++;
+    if (window.__VLAAS_3D__ || tries > 40) { clearInterval(poll); initWalkAndTour(); }
+  }, 50);
+})();
+/* VLAAS_INJECT_END */
+</script>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "mghal-vlaas",
+  "version": "6.0.0",
+  "private": true,
+  "description": "M.GH.AL | VLaaS v6.0 — Virtual Labs as a Service (Al-Manar College for Science & Technology)",
+  "license": "MIT",
+  "author": "Mohammad Ghaleb Alaosimi & Arafat Al-Kamil",
+  "contributors": [
+    { "name": "Mohammad Ghaleb Alaosimi" },
+    { "name": "Arafat Al-Kamil" }
+  ],
+  "keywords": [
+    "vlaas",
+    "virtual-labs",
+    "threejs",
+    "keda",
+    "cyber-range",
+    "al-manar-college",
+    "mghal"
+  ],
+  "scripts": {
+    "dev": "python3 start_vlaas.py",
+    "qa": "python3 scripts/verify_repo_r01.py",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

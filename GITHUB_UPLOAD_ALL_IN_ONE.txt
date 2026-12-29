@@ -1,0 +1,20 @@
+========================================================================
+  أوامر رفع الحزمة الكاملة إلى GitHub (حجم الحزمة أقل من 10 ميجابايت)
+========================================================================
+
+1. فك ضغط الملف VLaaS_AlManar_GitHub_Full_Package_Under10MB.zip في مجلد مشروعك.
+2. افتح Terminal / PowerShell داخل المجلد المفكوك ونفّذ:
+
+git init
+git add .
+git commit -m "Release: VLaaS v6.0 + Al-Manar College V10 Grand Lab & Linux"
+git branch -M main
+git remote add origin https://github.com/USERNAME/REPO_NAME.git
+git push -u origin main
+
+3. بعد الرفع، افتح إعدادات المستودع -> Pages -> اختر الفرع main والمجلد / (root).
+4. روابط التشغيل الفوري:
+   - النظام الرئيسي (العنابي V6): /index.html أو /VLaaS_v6_Live_Preview.html
+   - البوابة الموحدة لكل النسخ:   /campus-v10/index.html
+   - المبنى + Linux V10 الكامل:  /campus-v10/AlManar_College_V10_Grand_Lab_Linux_Offline.html
+   - المعمل الكلاسيكي المستقل:   /campus-v10/AlManar_Classic_Lab_Hall_Offline.html

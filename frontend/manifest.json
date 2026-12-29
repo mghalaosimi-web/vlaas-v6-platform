@@ -1,0 +1,42 @@
+{
+  "name": "M.GH.AL | VLaaS v6.0 — المختبر السحابي ثلاثي الأبعاد",
+  "short_name": "VLaaS v6.0",
+  "description": "المختبر السحابي ثلاثي الأبعاد — كلية المنار للعلوم والتكنولوجيا (محمد غالب العصيمي وعرفات الكامل)",
+  "dir": "rtl",
+  "lang": "ar",
+  "display": "standalone",
+  "orientation": "any",
+  "start_url": "./index.html",
+  "scope": "./",
+  "theme_color": "#6D1838",
+  "background_color": "#2E0918",
+  "categories": ["education", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icon-vlaas.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "قاعة المختبر | Lab Hall",
+      "short_name": "Lab Hall",
+      "url": "./modules/lab-hall.html",
+      "icons": [{ "src": "./assets/icon-vlaas.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "غرفة الخوادم | Server Room",
+      "short_name": "Server Room",
+      "url": "./modules/server-room.html",
+      "icons": [{ "src": "./assets/icon-vlaas.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "الطرفية | Terminal",
+      "short_name": "Terminal",
+      "url": "./modules/terminal.html",
+      "icons": [{ "src": "./assets/icon-vlaas.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

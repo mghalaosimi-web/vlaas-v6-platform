@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VLaaS Live — كلية المنار للعلوم والتكنولوجيا (البوابة الموحدة)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #102b5c 0%, #071329 65%, #040b18 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .wrap { max-width: 960px; width: 100%; }
+    header { text-align: center; margin-bottom: 28px; }
+    header h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); color: #f6d56f; margin-bottom: 8px; }
+    header p { color: #cbd5e1; font-size: 0.98rem; line-height: 1.7; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: rgba(15, 41, 88, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #f6d56f; }
+    .card.burgundy { background: rgba(109, 24, 56, 0.45); border-color: rgba(197, 161, 90, 0.55); }
+    .card h2 { font-size: 1.12rem; color: #fff; }
+    .card p { font-size: 0.88rem; color: #dbeafe; line-height: 1.6; }
+    .btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, #d4af37, #a87f17);
+      color: #071329;
+    }
+    .card.burgundy .btn { background: linear-gradient(135deg, #c5a15a, #8c6a2b); }
+    footer { text-align: center; margin-top: 24px; color: #94a3b8; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>منصة VLaaS Live — كلية المنار للعلوم والتكنولوجيا</h1>
+      <p>إعداد: محمد غالب العصيمي وعرفات الكامل • حجة، اليمن (M.C.S.T.)<br>الحزمة المتكاملة الموحدة (العمارة الكاملة + أنظمة Linux الحية + نظام المختبر العنابي V6)</p>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h2>🏛️ المبنى الجامعي V10 + المعمل الكبير + Linux</h2>
+          <p>6 أدوار + السطح «الصدح / الكيد» F7، درج متصل، تصادم انزلاقي، جبال حجة 360°، بوابة المعمل الكبير، GRUB، Ubuntu/Kali/Debian، تطبيقات سطح المكتب الـ 4، ولوحة K3s/Grafana.</p>
+        </div>
+        <a class="btn" href="AlManar_College_V10_Grand_Lab_Linux_Offline.html">فتح النسخة V10 الكاملة</a>
+      </div>
+      <div class="card burgundy">
+        <div>
+          <h2>🧪 نظام المختبر السحابي VLaaS v6.0 (العنابي)</h2>
+          <p>النظام المتكامل بالهوية العنابية والذهبية (#6D1838 / #C5A15A): 9 واجهات، محاكاة البيانات والأمن السيبراني، عنقود GPU، وخوادم حية قابلة للفتح والاختبار بدون إنترنت.</p>
+        </div>
+        <a class="btn" href="../VLaaS_v6_Live_Preview.html">فتح المختبر العنابي V6</a>
+      </div>
+      <div class="card">
+        <div>
+          <h2>🖥️ قاعة المعمل الكلاسيكي المستقلة</h2>
+          <p>البيئة الكلاسيكية الخفيفة لخزائن الخوادم الـ 8 ومحطات العمل المزدوجة ونظام VLaaS OS للعمل الفوري على الأجهزة الضعيفة والهواتف.</p>
+        </div>
+        <a class="btn" href="AlManar_Classic_Lab_Hall_Offline.html">فتح المعمل الكلاسيكي</a>
+      </div>
+    </div>
+    <footer>للتشغيل على GitHub Pages: فعّل النشر من الفرع <code>main</code> (المجلد الجذري <code>/</code>) — يعمل 100% بتكلفة $0.</footer>
+  </div>
+</body>
+</html>

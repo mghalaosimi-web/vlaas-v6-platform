@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vlaas-core
+  labels:
+    app.kubernetes.io/part-of: mghal-vlaas
+    app.kubernetes.io/version: v6.0.0
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vlaas-student-labs
+  labels:
+    app.kubernetes.io/part-of: mghal-vlaas
+    app.kubernetes.io/version: v6.0.0
+    vlaas.mghal.io/zone: isolated-lab
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
