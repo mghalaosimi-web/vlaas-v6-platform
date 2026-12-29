@@ -28,7 +28,7 @@ services:
     runtime: python
     plan: free
     region: frankfurt
-    rootDir: backend
+    rootDir: backend/fastapi-api
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -38,5 +38,5 @@ services:
         value: production
       - key: DATABASE_URL
         sync: false
-      - key: JWT_SECRET
+      - key: VLAAS_JWT_SECRET
         generateValue: true

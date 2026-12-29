@@ -22,8 +22,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Ensure .nojekyll exists in frontend
-        run: touch frontend/.nojekyll
+      - name: Assemble unified GitHub Pages site
+        run: |
+          mkdir -p _site/frontend
+          cp -r ./campus-v10/* _site/
+          cp -r ./frontend/* _site/frontend/
+          cp VLaaS_v6_Live_Preview.html _site/
+          touch _site/.nojekyll
+          touch _site/frontend/.nojekyll
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -31,7 +37,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./frontend
+          path: ./_site
 
   deploy:
     needs: build
