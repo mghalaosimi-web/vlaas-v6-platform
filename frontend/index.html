@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>M.GH.AL | VLaaS v5.0 — المختبر السحابي العالمي ثلاثي الأبعاد</title>
+  <title>كلية المنار للعلوم والتكنولوجيا | VLaaS v6.0 — المختبر السحابي ثلاثي الأبعاد</title>
   <style>
-    :root { --b:#6D1838; --bd:#4B0F26; --bs:#2E0918; --iv:#F5F0E6; --ib:#FFFDF9; --g:#C5A15A; --gl:#E6D1A1; --gd:#8B6F36; }
+    :root { --b:#0F2958; --bd:#081833; --bs:#050E21; --iv:#F5F7FA; --ib:#FFFFFF; --g:#D4AF37; --gl:#E6D1A1; --gd:#0EA5E9; }
     * { box-sizing:border-box; font-family:"Segoe UI",Tahoma,Arial,sans-serif; }
     html,body { margin:0; padding:0; height:100%; background:var(--iv); color:var(--bd); overflow:hidden; }
     .app-shell { display:flex; flex-direction:column; height:100dvh; width:100vw; }
@@ -44,7 +44,7 @@
     @media (max-width:640px) { .fs-btn{display:none;} .brand{display:none;} .topbar{padding:6px 8px;gap:6px;} .back-btn{font-size:12px;padding:5px 10px;} .home-btn{font-size:11.5px;padding:5px 9px;} .menu-toggle{font-size:12px;padding:5px 10px;} }
   </style>
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#6D1838">
+  <meta name="theme-color" content="#0F2958">
   <link rel="icon" type="image/svg+xml" href="./assets/icon-vlaas.svg">
 <style id="vlaas-v6-r09-index-mobile-css">
 html, body { overflow-x: hidden; }
@@ -60,7 +60,8 @@ button, a { touch-action: manipulation; }
       <div style="display:flex;align-items:center;gap:6px;min-width:0;">
         <button type="button" id="backBtn" class="back-btn" onclick="goBack()" aria-label="رجوع إلى الواجهة السابقة"><span>→</span><span id="backBtnLabel">الرئيسية</span></button>
         <button type="button" id="homeBtn" class="home-btn" onclick="openPortal()" aria-label="البوابة الرئيسية">⌂ الرئيسية</button>
-        <div class="brand" onclick="openPortal()">M.GH.AL | VLaaS v5.0</div>
+        <div class="brand" onclick="openPortal()">Al-Manar | VLaaS v6.0</div>
+        <a class="home-btn show" href="../index.html" style="text-decoration:none;" title="العودة إلى بوابة الكلية الموحدة">🏛️ بوابة الكلية</a>
       </div>
       <div class="nav-actions">
         <button type="button" id="menuBtn" class="menu-toggle" onclick="toggleNavMenu(event)"><span>☰</span><span id="currentLabel">البوابة الرئيسية</span><span>▾</span></button>
@@ -79,8 +80,8 @@ button, a { touch-action: manipulation; }
     <div class="stage-wrap">
       <section id="portal-view">
         <div class="portal-hero">
-          <h1>المختبر السحابي العالمي ثلاثي الأبعاد — M.GH.AL | VLaaS v5.0</h1>
-          <p>كلية المنار للعلوم والتكنولوجيا | طُوّر عبر 5 مسارات هندسية متوازية بهوية #6D1838 / #F5F0E6 / #C5A15A</p>
+          <h1>المختبر السحابي العالمي ثلاثي الأبعاد — كلية المنار | VLaaS v6.0</h1>
+          <p>كلية المنار للعلوم والتكنولوجيا (حجة، اليمن — M.C.S.T.) | الهوية الرسمية (#0F2958 / #081833 / #0EA5E9 / #D4AF37)</p>
         </div>
         <div class="grid">
       <button type="button" class="card" onclick="openModule('lab-hall')"><span class="tag">وحدة 01 — VLaaS v5.0</span><h3>المختبر العالمي ثلاثي الأبعاد — VLaaS v5.0</h3><p>مختبر حي بنقاش تفاعلي بين مالك المختبر والمدير التنفيذي ومدير المعامل، نواة هولوغرافية مركزية، فقاعات حوار وشعاع ذهبي، صوت عربي، وخزائن Hot-Swap.</p></button>
