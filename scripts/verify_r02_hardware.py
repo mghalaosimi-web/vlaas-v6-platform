@@ -11,7 +11,10 @@ LAB_HALL_HTML = MODULES_DIR / "lab-hall.html"
 START_MARKER = "/* VLAAS_V6_HW_START */"
 END_MARKER = "/* VLAAS_V6_HW_END */"
 REQUIRED_BUILDERS = ("buildWorkstationUpgrades", "buildNetworkAppliances", "buildPowerSystems", "buildCoolingCRAC")
-ALLOWED_HEX = {"#6D1838", "#4B0F26", "#2E0918", "#F5F0E6", "#FFFDF9", "#C5A15A", "#E6D1A1", "#8B6F36"}
+ALLOWED_HEX = {
+    "#0F2958", "#081833", "#050E21", "#0EA5E9", "#D4AF37",
+    "#6D1838", "#4B0F26", "#2E0918", "#F5F0E6", "#FFFDF9", "#C5A15A", "#E6D1A1", "#8B6F36"
+}
 SCRIPT_TAG_RE = re.compile(r"<script(?P<attrs>[^>]*)>(?P<body>.*?)</script>", re.I | re.S)
 HEX_COLOR_RE = re.compile(r"(?<![A-Za-z0-9_])(?:#([0-9A-Fa-f]{6})|0[xX]([0-9A-Fa-f]{6}))(?![A-Za-z0-9_])")
 THROTTLE_RE = re.compile(r"(lastUpdate|lastRedraw|elapsedTime|performance\.now)", re.I)

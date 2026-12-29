@@ -1,7 +1,7 @@
 /* M.GH.AL | VLaaS v6.0 — Offline Service Worker (Round 09) */
 'use strict';
 
-const CACHE_NAME = 'vlaas-v6-cache-r09';
+const CACHE_NAME = 'vlaas-v6-cache-r10';
 
 const PRECACHE_ASSETS = [
   './',
