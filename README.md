@@ -1,5 +1,22 @@
 # M.GH.AL | VLaaS v6.0 — Living 3D AI Cloud Lab
 
+> ## ⚠️ تنبيه وتوجيه عاجل للوكيل القادم (URGENT HANDOFF PROMPT FOR NEXT AI AGENT)
+>
+> **اقرأ هذا قبل كتابة أي سطر كود:**
+>
+> 1. **الوضع الحالي غير مكتمل ولا يرقى للمطلوب:** التصميم ثلاثي الأبعاد الحالي في `campus-v10/AlManar_College_V10_Grand_Lab_Linux_Offline.html` يفتقر إلى **الفن المعماري الواقعي**، وبوابة الكلية والمبنى من الخارج والداخل والمشي الواقعي والتفاصيل الهندسية تحتاج إلى إعادة بناء وتجسيد احترافي حقيقي وليس أشكالاً هندسية بسيطة.
+> 2. **خطوتك الأولى الإلزامية قبل أي تعديل برمجي:**
+>    - **اطلب من المستخدم (محمد غالب العصيمي) إرسال الصور الحقيقية** للبوابة الرئيسية، الواجهة الخارجية، الشارع، القاعات، والمعامل.
+>    - **اطلب من المستخدم وصف كل دور ومرفق بالتفصيل** (الأدوار F1–F6 والسطح F7، توزيع الغرف، الألوان، الإضاءة، الشخصيات، وطريقة المشي والحركة).
+> 3. **هدفك:** بعد استلام الصور والوصف من المستخدم، قم بتجسيد وتجسيـم المبنى والبوابة والقاعات والشخصيات **كما هي في الواقع تماماً** بأعلى جودة معمارية وإضاءة ومشي واقعي، مع التحقق البصري الفعلي من كل زاوية.
+>
+> **Instructions for the Next AI Agent:**
+> - Do **NOT** assume or guess the 3D campus layout or architecture. The current 3D build lacks realistic architectural artistry, realistic walking physics, and faithful gate/interior modeling.
+> - **First**, ask the user for the **real reference photos** (gate, exterior, interior halls, labs) and ask the user to **describe every floor and room** in detail.
+> - **Then**, model and sculpt the 3D gate, exterior, floors, realistic walking, and characters faithfully to match the real college from those photos and descriptions.
+
+---
+
 **منصة المختبرات السحابية الافتراضية ثلاثية الأبعاد (Virtual Labs as a Service — v6.0)**  
 إعداد: **محمد غالب العصيمي (Mohammad Ghaleb Alaosimi)** و**عرفات الكامل (Arafat Al-Kamil)**  
 **كلية المنار للعلوم والتكنولوجيا (Al-Manar College for Science & Technology)**
