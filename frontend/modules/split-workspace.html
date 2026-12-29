@@ -7,8 +7,8 @@
     if(document.getElementById('vlaas-diag-err')) return;
     var d = document.createElement('div');
     d.id = 'vlaas-diag-err';
-    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#2E0918;color:#FFFDF9;border:2px solid #C5A15A;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
-    d.innerHTML = '<h3 style="margin:0 0 8px;color:#C5A15A;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
+    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#050E21;color:#FFFDF9;border:2px solid #D4AF37;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
+    d.innerHTML = '<h3 style="margin:0 0 8px;color:#D4AF37;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
     (document.body || document.documentElement).appendChild(d);
   }
   window.addEventListener('error', function(e){
@@ -26,14 +26,14 @@
   <title>M.GH.AL | VLaaS — الجولة 05: مساحة المختبر المنقسمة التفاعلية (Click-to-Code + Auto-Grader SHA-256)</title>
   <style>
     :root {
-      --burgundy: #6D1838;
-      --burgundy-deep: #4B0F26;
-      --burgundy-shadow: #2E0918;
+      --burgundy: #0F2958;
+      --burgundy-deep: #081833;
+      --burgundy-shadow: #050E21;
       --ivory: #F5F0E6;
       --ivory-bright: #FFFDF9;
-      --gold: #C5A15A;
+      --gold: #D4AF37;
       --gold-light: #E6D1A1;
-      --gold-dark: #8B6F36;
+      --gold-dark: #0EA5E9;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--burgundy-deep); color: var(--ivory); }
@@ -43,7 +43,7 @@
     .hud-top {
       position: fixed; top: 12px; left: 14px; right: 14px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      background: rgba(46, 9, 24, 0.9); border: 1.5px solid var(--gold);
+      background: rgba(5, 14, 33, 0.9); border: 1.5px solid var(--gold);
       border-radius: 12px; padding: 9px 14px; backdrop-filter: blur(8px);
     }
     .brand strong { color: var(--gold); font-size: 15px; display: block; }
@@ -58,7 +58,7 @@
 
     #tooltip {
       position: fixed; z-index: 25; pointer-events: none; display: none;
-      background: rgba(46, 9, 24, 0.95); border: 1px solid var(--gold);
+      background: rgba(5, 14, 33, 0.95); border: 1px solid var(--gold);
       color: var(--ivory-bright); padding: 7px 12px; border-radius: 8px; font-size: 12px;
     }
 
@@ -73,10 +73,10 @@
       display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; gap: 8px; flex-wrap: wrap;
     }
     .ide-tabs {
-      display: flex; gap: 4px; background: #2E0918; padding: 6px 12px 0; border-bottom: 1px solid var(--gold-dark);
+      display: flex; gap: 4px; background: #050E21; padding: 6px 12px 0; border-bottom: 1px solid var(--gold-dark);
     }
     .tab-btn {
-      background: #4B0F26; color: var(--ivory); border: 1px solid var(--gold-dark); border-bottom: none;
+      background: #081833; color: var(--ivory); border: 1px solid var(--gold-dark); border-bottom: none;
       padding: 6px 14px; border-radius: 6px 6px 0 0; cursor: pointer; font-family: Consolas, monospace; font-size: 12.5px;
     }
     .tab-btn.active { background: #210510; color: var(--gold-light); border-color: var(--gold); font-weight: 700; }
@@ -95,7 +95,7 @@
     .term-out { flex: 1; overflow-y: auto; white-space: pre-wrap; line-height: 1.48; margin-bottom: 6px; }
     .term-in { display: flex; gap: 8px; align-items: center; }
     .term-in input {
-      flex: 1; background: #2E0918; border: 1px solid var(--gold-dark); color: var(--ivory-bright);
+      flex: 1; background: #050E21; border: 1px solid var(--gold-dark); color: var(--ivory-bright);
       padding: 6px 10px; border-radius: 5px; font-family: inherit;
     }
 
@@ -214,8 +214,8 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     const PAL = {
-      burgundy: 0x6D1838, burgundyDeep: 0x4B0F26, burgundyShadow: 0x2E0918,
-      ivory: 0xF5F0E6, ivoryBright: 0xFFFDF9, gold: 0xC5A15A, goldLight: 0xE6D1A1, goldDark: 0x8B6F36,
+      burgundy: 0x0F2958, burgundyDeep: 0x081833, burgundyShadow: 0x050E21,
+      ivory: 0xF5F0E6, ivoryBright: 0xFFFDF9, gold: 0xD4AF37, goldLight: 0xE6D1A1, goldDark: 0x0EA5E9,
     };
 
     const WORKSTATIONS = [
@@ -289,9 +289,9 @@
       const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.96, 0.08), matGold); bezel.position.set(0, 1.5, -0.15); g.add(bezel);
       const c = document.createElement('canvas'); c.width = 512; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#2E0918'; ctx.fillRect(0, 0, 512, 256);
-      ctx.strokeStyle = '#C5A15A'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 496, 240);
-      ctx.fillStyle = '#C5A15A'; ctx.font = 'bold 26px Segoe UI'; ctx.textAlign = 'center'; ctx.fillText(ws.name, 256, 80);
+      ctx.fillStyle = '#050E21'; ctx.fillRect(0, 0, 512, 256);
+      ctx.strokeStyle = '#D4AF37'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 496, 240);
+      ctx.fillStyle = '#D4AF37'; ctx.font = 'bold 26px Segoe UI'; ctx.textAlign = 'center'; ctx.fillText(ws.name, 256, 80);
       ctx.fillStyle = '#FFFDF9'; ctx.font = '20px Consolas'; ctx.fillText('CLICK MONITOR TO ZOOM & CODE', 256, 150);
       ctx.fillStyle = '#E6D1A1'; ctx.font = '18px Consolas'; ctx.fillText('80% IDE/Terminal | 20% RTL Auto-Grader', 256, 200);
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
@@ -498,24 +498,24 @@
   }
   .vlaas-dd-btn {
     pointer-events: auto; appearance: none;
-    background: rgba(46, 9, 24, 0.90); color: #F5F0E6;
-    border: 1.5px solid #C5A15A; border-radius: 99px;
+    background: rgba(5, 14, 33, 0.90); color: #F5F0E6;
+    border: 1.5px solid #D4AF37; border-radius: 99px;
     padding: 5px 10px; font-size: 11.5px; font-weight: 700;
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    cursor: pointer; box-shadow: 0 4px 12px rgba(46, 9, 24, 0.35);
+    cursor: pointer; box-shadow: 0 4px 12px rgba(5, 14, 33, 0.35);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     display: inline-flex; align-items: center; gap: 4px;
     touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   }
-  .vlaas-dd-btn:hover { background: #6D1838; }
-  .vlaas-dd-btn.open, .vlaas-dd-btn.active-mode { background: #C5A15A; color: #2E0918; border-color: #E6D1A1; }
+  .vlaas-dd-btn:hover { background: #0F2958; }
+  .vlaas-dd-btn.open, .vlaas-dd-btn.active-mode { background: #D4AF37; color: #050E21; border-color: #E6D1A1; }
   .vlaas-dd-panel {
     display: none !important; position: fixed !important;
     top: 50px !important; right: 10px !important; left: auto !important; bottom: auto !important; transform: none !important;
     width: min(360px, calc(100vw - 20px)) !important; max-width: calc(100vw - 20px) !important;
     max-height: 60dvh !important; overflow-y: auto !important; z-index: 940 !important;
-    box-shadow: 0 12px 30px rgba(46, 9, 24, 0.48) !important;
-    border: 1.5px solid #C5A15A !important; border-radius: 12px !important;
+    box-shadow: 0 12px 30px rgba(5, 14, 33, 0.48) !important;
+    border: 1.5px solid #D4AF37 !important; border-radius: 12px !important;
     touch-action: manipulation; overscroll-behavior: contain;
   }
   .vlaas-dd-panel.vlaas-open { display: block !important; }
@@ -525,20 +525,20 @@
   }
   #vlaas-joy-wrap {
     position: fixed; bottom: 18px; right: 18px; width: 100px; height: 100px; border-radius: 50%;
-    background: rgba(46, 9, 24, 0.48); border: 2px solid rgba(197, 161, 90, 0.78);
-    box-shadow: 0 6px 20px rgba(46, 9, 24, 0.45); backdrop-filter: blur(6px);
+    background: rgba(5, 14, 33, 0.48); border: 2px solid rgba(197, 161, 90, 0.78);
+    box-shadow: 0 6px 20px rgba(5, 14, 33, 0.45); backdrop-filter: blur(6px);
     z-index: 930; touch-action: none; user-select: none;
     display: flex; align-items: center; justify-content: center;
   }
   #vlaas-joy-knob {
     width: 40px; height: 40px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #E6D1A1, #C5A15A 65%, #8B6F36);
+    background: radial-gradient(circle at 35% 35%, #E6D1A1, #D4AF37 65%, #0EA5E9);
     border: 2px solid #FFFDF9; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
     transform: translate(0px, 0px); pointer-events: none;
   }
   #vlaas-joy-hint {
     position: absolute; bottom: -18px; width: 120px; text-align: center;
-    font-size: 10.5px; font-weight: 700; color: #E6D1A1; text-shadow: 0 1px 4px #2E0918;
+    font-size: 10.5px; font-weight: 700; color: #E6D1A1; text-shadow: 0 1px 4px #050E21;
     pointer-events: none; font-family: "Segoe UI", Tahoma, Arial, sans-serif;
   }
   #vlaas-zoom-pad {
@@ -547,27 +547,27 @@
   }
   .vlaas-z-btn {
     width: 42px; height: 42px; border-radius: 50%;
-    border: 1.5px solid #C5A15A; background: rgba(46, 9, 24, 0.80); color: #F5F0E6;
+    border: 1.5px solid #D4AF37; background: rgba(5, 14, 33, 0.80); color: #F5F0E6;
     font-size: 18px; font-weight: 800; cursor: pointer;
-    box-shadow: 0 4px 12px rgba(46, 9, 24, 0.42); backdrop-filter: blur(6px);
+    box-shadow: 0 4px 12px rgba(5, 14, 33, 0.42); backdrop-filter: blur(6px);
     display: flex; align-items: center; justify-content: center; touch-action: manipulation;
   }
-  .vlaas-z-btn:active { background: #C5A15A; color: #2E0918; }
+  .vlaas-z-btn:active { background: #D4AF37; color: #050E21; }
   .vlaas-act-bar {
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     z-index: 935; display: none; gap: 5px; flex-wrap: nowrap; max-width: calc(100vw - 16px); overflow-x: auto;
-    background: rgba(46, 9, 24, 0.92); border: 1.5px solid #C5A15A;
+    background: rgba(5, 14, 33, 0.92); border: 1.5px solid #D4AF37;
     border-radius: 99px; padding: 6px 10px; backdrop-filter: blur(8px);
-    box-shadow: 0 8px 22px rgba(46, 9, 24, 0.5); direction: rtl; touch-action: manipulation;
+    box-shadow: 0 8px 22px rgba(5, 14, 33, 0.5); direction: rtl; touch-action: manipulation;
   }
   .vlaas-act-bar.show { display: flex; }
   .vlaas-mini-act {
-    appearance: none; background: #6D1838; color: #FFFDF9;
-    border: 1px solid #C5A15A; border-radius: 99px;
+    appearance: none; background: #0F2958; color: #FFFDF9;
+    border: 1px solid #D4AF37; border-radius: 99px;
     padding: 5px 10px; font-size: 11px; font-weight: 700;
     cursor: pointer; white-space: nowrap; font-family: "Segoe UI", Tahoma, sans-serif;
   }
-  .vlaas-mini-act:active { background: #C5A15A; color: #2E0918; }
+  .vlaas-mini-act:active { background: #D4AF37; color: #050E21; }
 </style>
 <script id="vlaas-v4-systems-js">
 /* VLAAS_INJECT_START */

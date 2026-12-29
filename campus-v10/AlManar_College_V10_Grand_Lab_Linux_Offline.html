@@ -56593,6 +56593,20 @@ function buildRealAlManarLeadersAndPeople(THREE, portraits, floorBases) {
   placePerson(5, -4.15, y5, -3.55, Math.PI, Object.assign({}, studentStyles[1], { seated: false, prop: 'notebook' }));
   placePerson(5, 3.65, y5, -3.45, 0.75, Object.assign({}, studentStyles[2], { seated: false, prop: 'notebook' }));
 
+  // Seated students actively working at Floor 5 Linux & Cyber Lab workstations
+  [
+    { x: -4.8, z: -5.4, rotY: 0, idx: 0 },
+    { x: -2.4, z: -5.4, rotY: 0, idx: 3 },
+    { x: 1.8,  z: -5.4, rotY: 0, idx: 4 },
+    { x: 4.2,  z: -5.4, rotY: 0, idx: 5 },
+  ].forEach((st) => {
+    placePerson(5, st.x, y5, st.z, st.rotY, Object.assign({}, studentStyles[st.idx % studentStyles.length], {
+      seated: true,
+      seatHeight: 0.475,
+      prop: 'laptop',
+    }));
+  });
+
   // =========================================================================
   // 4. FLOOR 6 — GRAND LECTURE HALL (Stage podium side & smart-screen side + chairs)
   //    Stage top surface y = y6 + 0.16, centered at (-1.2, -7.8)
@@ -56705,6 +56719,9 @@ function buildRealAlManarLeadersAndPeople(THREE, portraits, floorBases) {
       if (ic.head) {
         ic.head.rotation.y = Math.sin(time * 0.7 + ic.phase) * (ic.isSeated ? 0.07 : 0.10);
         ic.head.rotation.x = Math.sin(time * 0.45 + ic.phase * 1.3) * 0.025;
+      }
+      if (ic.rightArm && ic.isSeated) {
+        ic.rightArm.rotation.x = -0.58 + Math.sin(time * 4.2 + ic.phase) * 0.045;
       }
     }
   }
@@ -58899,6 +58916,102 @@ function buildRealAlManarLeadersAndPeople(THREE, portraits, floorBases) {
         camera.quaternion.setFromEuler(walkEuler);
         lastX = e.clientX; lastY = e.clientY;
       });
+
+      // Interactive 3D Click Raycaster for Lab PCs & 42U Server Racks (Live Screen + Hot-Swap)
+      (function attachCampusDeviceClick() {
+        const devRay = new THREE.Raycaster();
+        const devPtr = new THREE.Vector2();
+        let downX = 0, downY = 0;
+
+        function openRackHotSwapModal(rackObj) {
+          const rackName = (rackObj && rackObj.name) || 'AlManar_42U_Rack';
+          let modal = document.getElementById('v10-rack-hotswap-modal');
+          if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'v10-rack-hotswap-modal';
+            modal.style.cssText = 'position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(5,14,33,0.72);backdrop-filter:blur(6px);font-family:Tajawal,Segoe UI,sans-serif;direction:rtl;';
+            document.body.appendChild(modal);
+          }
+          if (!rackObj.userData._hotSwap) {
+            rackObj.userData._hotSwap = { nvme0: true, nvme1: true, gpu0: true, tempC: 36.4 };
+          }
+          const st = rackObj.userData._hotSwap;
+          const render = () => {
+            modal.innerHTML = `
+              <div style="width:min(460px,92vw);background:#081833;color:#F8FAFC;border:1.5px solid #D4AF37;border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(212,175,55,0.35);padding-bottom:10px;margin-bottom:12px;">
+                  <div>
+                    <div style="font-size:16px;font-weight:700;color:#D4AF37;">🗄️ خزانة الخوادم 42U — ${rackName}</div>
+                    <div style="font-size:12px;color:#0EA5E9;">صيانة حية (Hot-Swap NVMe / GPU) • الحرارة: ${st.tempC.toFixed(1)}°C</div>
+                  </div>
+                  <button id="v10-rk-close" style="background:#0F2958;color:#fff;border:1px solid #D4AF37;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>
+                </div>
+                <div style="display:grid;gap:10px;font-size:13px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;background:#050E21;padding:10px 12px;border-radius:10px;border:1px solid rgba(14,165,233,0.28);">
+                    <span>💾 قرص NVMe Bay #0 (PCIe 5.0 4TB)</span>
+                    <button data-hs="nvme0" style="background:${st.nvme0 ? '#0EA5E9' : '#D4AF37'};color:#050E21;font-weight:700;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;">${st.nvme0 ? 'متصل — سحب Hot-Swap' : 'مفصول — إعادة تركيب'}</button>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;background:#050E21;padding:10px 12px;border-radius:10px;border:1px solid rgba(14,165,233,0.28);">
+                    <span>💾 قرص NVMe Bay #1 (RAID-1 Mirror)</span>
+                    <button data-hs="nvme1" style="background:${st.nvme1 ? '#0EA5E9' : '#D4AF37'};color:#050E21;font-weight:700;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;">${st.nvme1 ? 'متصل — سحب Hot-Swap' : 'مفصول — إعادة تركيب'}</button>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;background:#050E21;padding:10px 12px;border-radius:10px;border:1px solid rgba(14,165,233,0.28);">
+                    <span>⚡ مسرّع الذكاء الاصطناعي GPU Node #0</span>
+                    <button data-hs="gpu0" style="background:${st.gpu0 ? '#0EA5E9' : '#D4AF37'};color:#050E21;font-weight:700;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;">${st.gpu0 ? 'نشط — صيانة Hot-Swap' : 'وضع الصيانة — تشغيل'}</button>
+                  </div>
+                </div>
+              </div>`;
+            modal.style.display = 'flex';
+            modal.querySelector('#v10-rk-close').onclick = () => { modal.style.display = 'none'; };
+            modal.querySelectorAll('[data-hs]').forEach((btn) => {
+              btn.onclick = () => {
+                const k = btn.getAttribute('data-hs');
+                st[k] = !st[k];
+                st.tempC = st.gpu0 ? 36.4 : 31.2;
+                if (window.VLaaSCloudBridge && typeof window.VLaaSCloudBridge.emitNocEvent === 'function') {
+                  window.VLaaSCloudBridge.emitNocEvent(st[k] ? 'INFO' : 'WARN', rackName, `Hot-Swap ${k}: ${st[k] ? 'ONLINE' : 'EJECTED'}`);
+                }
+                render();
+              };
+            });
+          };
+          render();
+        }
+
+        renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+        renderer.domElement.addEventListener('pointerup', (e) => {
+          if (activeV4Floor <= 0 || Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+          const rect = renderer.domElement.getBoundingClientRect();
+          devPtr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          devPtr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          devRay.setFromCamera(devPtr, camera);
+          const hits = devRay.intersectObjects(furnishings.group.children, true);
+          if (!hits.length) return;
+          const hit = hits[0];
+          // 1) Check if clicked object belongs to a 42U Server Rack
+          let cur = hit.object;
+          while (cur && cur !== furnishings.group) {
+            if (/42U|Rack|Server/i.test(cur.name || '')) {
+              openRackHotSwapModal(cur);
+              return;
+            }
+            cur = cur.parent;
+          }
+          // 2) Check nearest interactive workstation PC
+          const stations = furnishings.interactiveWorkstations || [];
+          let best = null, bestDist = 1.65;
+          for (let i = 0; i < stations.length; i++) {
+            const ws = stations[i];
+            const p = ws.screenPos || ws.position;
+            if (!p) continue;
+            const d = Math.hypot(hit.point.x - p.x, hit.point.y - p.y, hit.point.z - p.z);
+            if (d < bestDist) { bestDist = d; best = ws; }
+          }
+          if (best && vlaasBridge && typeof vlaasBridge.openTerminal === 'function') {
+            vlaasBridge.openTerminal(best);
+          }
+        });
+      })();
 
       function flyTo(key) {
         const vp = VIEWPOINTS[key]; if (!vp) return;

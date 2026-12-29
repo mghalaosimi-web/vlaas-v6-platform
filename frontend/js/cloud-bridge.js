@@ -298,20 +298,66 @@
     return probeHealth();
   }
 
+  async function execLabCommand(podId, distro, command) {
+    var payload = { podId: podId || 'pod-local', distro: distro || 'ubuntu', command: String(command || 'uname -a') };
+    if (state.mode === 'ONLINE' && state.apiBase) {
+      try {
+        var resp = await fetchWithTimeout(state.apiBase + '/api/v1/labs/exec', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }, 3000);
+        if (resp.ok) return await resp.json();
+      } catch (_e) {
+        state.mode = 'OFFLINE';
+      }
+    }
+    return {
+      ok: true,
+      mode: 'OFFLINE',
+      podId: payload.podId,
+      distro: payload.distro,
+      stdout: '[' + payload.distro + '@offline-sandbox]$ ' + payload.command + '\nOK (offline simulation)',
+      exitCode: 0,
+      ts: new Date().toISOString()
+    };
+  }
+
+  async function getGrades() {
+    if (state.mode === 'ONLINE' && state.apiBase) {
+      try {
+        var resp = await fetchWithTimeout(state.apiBase + '/api/v1/grades', { method: 'GET' }, 2500);
+        if (resp.ok) return await resp.json();
+      } catch (_e) {}
+    }
+    return { ok: true, mode: 'OFFLINE', count: 0, grades: [] };
+  }
+
   state.apiBase = resolveInitialApiBase();
   probeHealth();
 
   global.VLaaSCloudBridge = {
     version: '6.0.0',
-    palette: { burgundy: '#6D1838', ivory: '#F5F0E6', gold: '#C5A15A' },
+    palette: {
+      navy: '#0F2958',
+      navyDeep: '#081833',
+      navyVoid: '#050E21',
+      cyan: '#0EA5E9',
+      gold: '#D4AF37',
+      burgundy: '#0F2958',
+      ivory: '#F8FAFC'
+    },
     getMode: function () { return state.mode; },
     getApiBase: function () { return state.apiBase; },
     setApiBase: setApiBase,
     probeHealth: probeHealth,
     getClusterNodes: getClusterNodes,
     launchLab: launchLab,
+    execLabCommand: execLabCommand,
     verifyGrade: verifyGrade,
+    getGrades: getGrades,
     pushNocEvent: pushNocEvent,
+    emitNocEvent: pushNocEvent,
     connectTelemetry: connectTelemetry
   };
 })(typeof window !== 'undefined' ? window : globalThis);

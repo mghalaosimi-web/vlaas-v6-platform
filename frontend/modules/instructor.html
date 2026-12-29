@@ -7,8 +7,8 @@
     if(document.getElementById('vlaas-diag-err')) return;
     var d = document.createElement('div');
     d.id = 'vlaas-diag-err';
-    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#2E0918;color:#FFFDF9;border:2px solid #C5A15A;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
-    d.innerHTML = '<h3 style="margin:0 0 8px;color:#C5A15A;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
+    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#050E21;color:#FFFDF9;border:2px solid #D4AF37;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
+    d.innerHTML = '<h3 style="margin:0 0 8px;color:#D4AF37;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
     (document.body || document.documentElement).appendChild(d);
   }
   window.addEventListener('error', function(e){
@@ -26,14 +26,14 @@
   <title>M.GH.AL | VLaaS — الجولة 06: غرفة عمليات الأستاذ الحية (Instructor War Room & Shadow View)</title>
   <style>
     :root {
-      --burgundy: #6D1838;
-      --burgundy-deep: #4B0F26;
-      --burgundy-shadow: #2E0918;
+      --burgundy: #0F2958;
+      --burgundy-deep: #081833;
+      --burgundy-shadow: #050E21;
       --ivory: #F5F0E6;
       --ivory-bright: #FFFDF9;
-      --gold: #C5A15A;
+      --gold: #D4AF37;
       --gold-light: #E6D1A1;
-      --gold-dark: #8B6F36;
+      --gold-dark: #0EA5E9;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--ivory); color: var(--burgundy-deep); }
@@ -74,7 +74,7 @@
       background: var(--burgundy-shadow); border: 1.5px solid var(--gold); position: relative;
     }
     .mini-tag {
-      position: absolute; top: 8px; right: 10px; z-index: 5; background: rgba(46,9,24,0.86);
+      position: absolute; top: 8px; right: 10px; z-index: 5; background: rgba(5,14,33,0.86);
       color: var(--gold-light); border: 1px solid var(--gold); padding: 3px 9px; border-radius: 99px; font-size: 11px;
     }
 
@@ -96,7 +96,7 @@
     /* Shadow View Modal */
     #shadowModal {
       position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
-      background: rgba(46, 9, 24, 0.78); padding: 18px;
+      background: rgba(5, 14, 33, 0.78); padding: 18px;
     }
     .shadow-box {
       width: min(980px, 96vw); max-height: 90vh; overflow-y: auto;
@@ -226,19 +226,19 @@
     // Embedded 3D Mini-Hall Twin
     const wrap = document.getElementById('mini3d');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x2E0918);
+    scene.background = new THREE.Color(0x050E21);
     const cam = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 60);
     cam.position.set(0, 6.2, 10.5); cam.lookAt(0, 0.8, 0);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(wrap.clientWidth, wrap.clientHeight);
     wrap.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xFFFDF9, 0x4B0F26, 1.0));
+    scene.add(new THREE.HemisphereLight(0xFFFDF9, 0x081833, 1.0));
     const dl = new THREE.DirectionalLight(0xFFFDF9, 1.5); dl.position.set(5, 10, 6); scene.add(dl);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), new THREE.MeshStandardMaterial({ color: 0xF5F0E6, roughness: 0.45 }));
     floor.rotation.x = -Math.PI / 2; scene.add(floor);
 
-    const airgapRingMat = new THREE.MeshBasicMaterial({ color: 0xC5A15A, wireframe: true, transparent: true, opacity: 0.0 });
+    const airgapRingMat = new THREE.MeshBasicMaterial({ color: 0xD4AF37, wireframe: true, transparent: true, opacity: 0.0 });
     const airgapRing = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 2.2, 24, 1, true), airgapRingMat);
     airgapRing.position.y = 1.1; scene.add(airgapRing);
 
@@ -247,7 +247,7 @@
       const col = i % 4, row = Math.floor(i / 4);
       const m = new THREE.Mesh(
         new THREE.BoxGeometry(1.15, 1.35, 1.15),
-        new THREE.MeshStandardMaterial({ color: 0xC5A15A, emissive: 0x8B6F36, emissiveIntensity: 0.5, roughness: 0.3 })
+        new THREE.MeshStandardMaterial({ color: 0xD4AF37, emissive: 0x0EA5E9, emissiveIntensity: 0.5, roughness: 0.3 })
       );
       m.position.set(-3.6 + col * 2.4, 0.68, -1.6 + row * 3.2);
       scene.add(m);
@@ -280,18 +280,22 @@
 
       STUDENTS.forEach((s, i) => {
         const mat = podMeshes[i].material;
-        if (!s.active) { mat.color.setHex(0x4B0F26); mat.emissiveIntensity = 0.08; }
-        else if (s.cheat) { mat.color.setHex(0x6D1838); mat.emissive.setHex(0xFFFDF9); mat.emissiveIntensity = 0.75; }
-        else { mat.color.setHex(0xC5A15A); mat.emissive.setHex(0x8B6F36); mat.emissiveIntensity = 0.55; }
+        if (!s.active) { mat.color.setHex(0x081833); mat.emissiveIntensity = 0.08; }
+        else if (s.cheat) { mat.color.setHex(0x0F2958); mat.emissive.setHex(0xFFFDF9); mat.emissiveIntensity = 0.75; }
+        else { mat.color.setHex(0xD4AF37); mat.emissive.setHex(0x0EA5E9); mat.emissiveIntensity = 0.55; }
       });
       airgapRingMat.opacity = airgap ? 0.55 : 0.0;
     }
 
     window.toggleAirgap = function () {
       airgap = !airgap;
+      try { localStorage.setItem('vlaas_airgap_exam', airgap ? '1' : '0'); } catch (_e) {}
       const b = document.getElementById('btnAirgap');
       b.className = airgap ? 'btn airgap-on' : 'btn';
       b.textContent = airgap ? '🔓 إيقاف وضع الاختبار المعزول (Air-Gap مفعل)' : '🔒 تفعيل وضع الاختبار المعزول (Air-Gap)';
+      if (window.VLaaSCloudBridge) {
+        window.VLaaSCloudBridge.pushNocEvent(airgap ? 'WARN' : 'INFO', 'INSTRUCTOR-WAR-ROOM', airgap ? 'Air-Gapped Exam Mode ENABLED' : 'Air-Gapped Exam Mode DISABLED');
+      }
       renderTable();
     };
 
@@ -353,5 +357,6 @@
     }
     animate();
   </script>
+  <script src="../js/cloud-bridge.js"></script>
 </body>
 </html>

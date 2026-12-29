@@ -8,8 +8,8 @@
   "orientation": "any",
   "start_url": "./index.html",
   "scope": "./",
-  "theme_color": "#6D1838",
-  "background_color": "#2E0918",
+  "theme_color": "#0F2958",
+  "background_color": "#050E21",
   "categories": ["education", "utilities", "productivity"],
   "icons": [
     {

@@ -7,8 +7,8 @@
     if(document.getElementById('vlaas-diag-err')) return;
     var d = document.createElement('div');
     d.id = 'vlaas-diag-err';
-    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#2E0918;color:#FFFDF9;border:2px solid #C5A15A;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
-    d.innerHTML = '<h3 style="margin:0 0 8px;color:#C5A15A;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
+    d.style.cssText = 'position:fixed;inset:16px;z-index:99999;background:#050E21;color:#FFFDF9;border:2px solid #D4AF37;border-radius:14px;padding:18px;font-family:Segoe UI,Tahoma,Arial,sans-serif;direction:rtl;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,0.6);';
+    d.innerHTML = '<h3 style="margin:0 0 8px;color:#D4AF37;">'+title+'</h3><pre style="white-space:pre-wrap;font-size:12px;color:#E6D1A1;direction:ltr;text-align:left;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;">'+String(msg)+'</pre><p style="margin:10px 0 0;font-size:12.5px;color:#F5F0E6;">تأكد من تشغيل الحزمة عبر ملف التشغيل (start_vlaas.py) وتفعيل تسريع الرسوميات WebGL في المتصفح.</p>';
     (document.body || document.documentElement).appendChild(d);
   }
   window.addEventListener('error', function(e){
@@ -26,14 +26,14 @@
   <title>M.GH.AL | VLaaS — الجولة 08: لوحة مدير البنية التحتية والتوفير الاقتصادي</title>
   <style>
     :root {
-      --burgundy: #6D1838;
-      --burgundy-deep: #4B0F26;
-      --burgundy-shadow: #2E0918;
+      --burgundy: #0F2958;
+      --burgundy-deep: #081833;
+      --burgundy-shadow: #050E21;
       --ivory: #F5F0E6;
       --ivory-bright: #FFFDF9;
-      --gold: #C5A15A;
+      --gold: #D4AF37;
       --gold-light: #E6D1A1;
-      --gold-dark: #8B6F36;
+      --gold-dark: #0EA5E9;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--ivory); color: var(--burgundy-deep); }
@@ -237,12 +237,12 @@
       document.getElementById('kedaSvg').innerHTML = `
         <defs>
           <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#C5A15A" stop-opacity="0.72"/>
-            <stop offset="100%" stop-color="#6D1838" stop-opacity="0.1"/>
+            <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#0F2958" stop-opacity="0.1"/>
           </linearGradient>
         </defs>
-        <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#8B6F36" stroke-width="1"/>
-        <line x1="${pad}" y1="${pad + 30}" x2="${W - pad}" y2="${pad + 30}" stroke="#6D1838" stroke-dasharray="4 4"/>
+        <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#0EA5E9" stroke-width="1"/>
+        <line x1="${pad}" y1="${pad + 30}" x2="${W - pad}" y2="${pad + 30}" stroke="#0F2958" stroke-dasharray="4 4"/>
         <path d="${area}" fill="url(#gGold)"/>
         <path d="${line}" fill="none" stroke="#E6D1A1" stroke-width="3"/>
         <text x="590" y="34" fill="#FFFDF9" font-size="12" text-anchor="end">Max: ${peakOn ? '100 Pods (Burst Active)' : '74 Pods (On-Prem)'}</text>
