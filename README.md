@@ -75,3 +75,31 @@ chmod +x start_vlaas_mac_linux.sh && ./start_vlaas_mac_linux.sh
 
 ## الترخيص (License)
 مرخص بموجب رخصة **MIT (2026)** — راجع ملف `LICENSE`.
+
+---
+
+## Project Ownership & Developer Links | الملكية وروابط المطور
+
+**Project:** VLaaS v6 Platform  
+**Engineering Identity:** M.GH.AL  
+**Developer:** Mohammed Ghaleb Alaosimi  
+**Role:** Full-Stack Developer · Software Engineer · IT Student  
+**Part of the M.GH.AL Technology Ecosystem** — Developed and maintained by **Mohammed Ghaleb Alaosimi**.
+
+### Project & Portfolio Links | روابط المشروع والموقع الرسمي
+
+- **Repository:** [VLaaS v6 Platform on GitHub](https://github.com/mghalaosimi-web/vlaas-v6-platform)
+- **Live Website (Cloudflare Pages):** [mghalaosimi.pages.dev](https://mghalaosimi.pages.dev)
+- **M.GH.AL Official Portfolio (Vercel):** [mghalaosimi-web.vercel.app](https://mghalaosimi-web.vercel.app)
+
+### Developer & Professional Profiles | الملف المهني للمطور
+
+- **GitHub:** [mghalaosimi-web](https://github.com/mghalaosimi-web)
+- **LinkedIn:** [Mohammed Alaosimi](https://www.linkedin.com/in/mohammed-alaosimi-038155443/)
+- **ORCID:** [0009-0000-6007-3170](https://orcid.org/0009-0000-6007-3170)
+- **Credly:** [Mohammed Ghaleb Al-Aosimi](https://www.credly.com/users/mohammed-ghaleb-al-aosimi)
+
+### Contact & Social Links | روابط التواصل
+
+- **Instagram:** [@q_v94](https://www.instagram.com/q_v94/)
+- **TikTok:** [@m.gh.al.2006](https://www.tiktok.com/@m.gh.al.2006)
